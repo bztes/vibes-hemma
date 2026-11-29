@@ -1,0 +1,12 @@
+node_modules
+build
+.svelte-kit
+data
+backup
+.env
+.env.*
+!.env.example
+.git
+.vscode
+.claude
+*.db

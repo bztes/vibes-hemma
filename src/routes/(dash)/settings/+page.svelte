@@ -1,0 +1,149 @@
+<script lang="ts">
+	import { Check, Monitor, Moon, Sun } from '@lucide/svelte';
+	import {
+		getHomeAfter,
+		getScheme,
+		getTheme,
+		setHomeAfter,
+		setScheme,
+		setTheme
+	} from '#lib/remote/settings.remote.js';
+	import { theme } from '#lib/theme.svelte.js';
+	import { toast } from '#lib/notifications.svelte.js';
+	import Card from '#lib/components/ui/Card.svelte';
+	import Segmented from '#lib/components/ui/Segmented.svelte';
+	import {
+		HOME_AFTER,
+		SCHEMES,
+		type HomeAfter,
+		type SchemeId,
+		type ThemeChoice
+	} from '#lib/types.js';
+
+	const current = $derived(await getTheme());
+	const currentScheme = $derived(await getScheme());
+	const homeAfter = $derived(await getHomeAfter());
+
+	const afterLabel = (s: number) => (s === 0 ? 'Never' : s < 60 ? `${s} s` : `${s / 60} min`);
+
+	async function chooseHomeAfter(seconds: HomeAfter) {
+		try {
+			await setHomeAfter(seconds);
+		} catch (e) {
+			toast.error('Could not save the home screen setting', e);
+		}
+	}
+
+	const options = [
+		{
+			value: 'system',
+			label: 'System',
+			icon: Monitor,
+			preview: 'linear-gradient(135deg, #fff 50%, #1b1917 50%)'
+		},
+		{
+			value: 'light',
+			label: 'Light',
+			icon: Sun,
+			preview: 'linear-gradient(90deg, #e7e5e4 0 26%, #fff 26%)'
+		},
+		{
+			value: 'dark',
+			label: 'Dark',
+			icon: Moon,
+			preview: 'linear-gradient(90deg, #2a2723 0 26%, #1b1917 26%)'
+		}
+	] satisfies { value: ThemeChoice; label: string; icon: unknown; preview: string }[];
+
+	async function choose(value: ThemeChoice) {
+		const before = current;
+		theme.use(value);
+		try {
+			await setTheme(value);
+		} catch (e) {
+			theme.use(before);
+			toast.error('Could not save the theme', e);
+		}
+	}
+
+	async function chooseScheme(value: SchemeId) {
+		const before = currentScheme;
+		theme.useScheme(value);
+		try {
+			await setScheme(value);
+		} catch (e) {
+			theme.useScheme(before);
+			toast.error('Could not save the color scheme', e);
+		}
+	}
+</script>
+
+<h1 class="text-2xl font-bold tracking-tight">Appearance</h1>
+
+<Card
+	class="border border-line"
+	title="Theme"
+	description="Used on every tablet. System follows the light or dark setting of each device."
+>
+	<div class="grid grid-cols-3 gap-3">
+		{#each options as o (o.value)}
+			<button
+				class={[
+					'grid gap-2 rounded-xl border bg-surface p-2 text-left transition-colors',
+					current === o.value
+						? 'border-primary ring-1 ring-primary'
+						: 'border-line hover:border-muted'
+				]}
+				aria-pressed={current === o.value}
+				onclick={() => choose(o.value)}
+			>
+				<span class="block h-16 rounded-lg border border-line" style:background={o.preview}></span>
+				<span class="flex items-center gap-1.5 px-1 pb-0.5 text-sm font-medium">
+					<o.icon class="size-4" />
+					{o.label}
+				</span>
+			</button>
+		{/each}
+	</div>
+</Card>
+
+<Card
+	class="border border-line"
+	title="Color scheme"
+	description="Accent color for buttons, highlights and controls on every tablet."
+>
+	<div class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">
+		{#each SCHEMES as s (s.id)}
+			{@const active = currentScheme === s.id}
+			<button
+				data-scheme={s.id}
+				class={[
+					'grid justify-items-center gap-2 rounded-xl border bg-surface p-3 transition-colors',
+					active ? 'border-primary ring-1 ring-primary' : 'border-line hover:border-muted'
+				]}
+				aria-pressed={active}
+				onclick={() => chooseScheme(s.id)}
+			>
+				<span
+					class="grid size-10 place-items-center rounded-full bg-accent-500 text-white shadow-inner ring-4 ring-accent-200 dark:ring-accent-900"
+				>
+					{#if active}<Check class="size-5" />{/if}
+				</span>
+				<span class="text-sm font-medium">{s.label}</span>
+			</button>
+		{/each}
+	</div>
+</Card>
+
+<Card
+	class="border border-line"
+	title="Home screen"
+	description="When nobody touches a tablet for this long, it goes back to the home screen."
+>
+	<Segmented
+		label="Back to home after"
+		options={HOME_AFTER.map((s) => ({ value: s, label: afterLabel(s) }))}
+		value={homeAfter}
+		onchange={chooseHomeAfter}
+	/>
+</Card>

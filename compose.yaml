@@ -1,0 +1,13 @@
+# Settings go into a .env file next to this file, see .env.example.
+
+services:
+  hemma:
+    image: ghcr.io/bztes/vibes-hemma:latest
+    restart: unless-stopped
+    environment:
+      - ORIGIN
+    ports:
+      - '${PORT:-3000}:3000'
+    volumes:
+      # Database (dash.db): users, settings, integrations
+      - ${DATA_DIR:-./data}:/data

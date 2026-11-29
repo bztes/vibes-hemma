@@ -1,0 +1,84 @@
+<!--
+	Looks for new photos in the pinned albums of one Immich integration every minute and tells
+	people about them. Each tablet keeps its own cursor, so it also tells about the photos that
+	came while it was off.
+-->
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { checkPinned } from '#lib/remote/immich.remote.js';
+	import { notifier } from '#lib/notifications.svelte.js';
+	import type { IntegrationInfo } from '../types';
+	import { frame } from './frame.svelte';
+
+	let { integration }: { integration: IntegrationInfo } = $props();
+
+	const CHECK_MS = 60_000;
+
+	const notify = $derived(notifier(integration));
+	const key = $derived(`dash:immich-cursor:${integration.id}`);
+
+	function readCursor() {
+		try {
+			const v = Number(localStorage.getItem(key));
+			return Number.isFinite(v) && v > 0 ? v : undefined;
+		} catch {
+			return undefined;
+		}
+	}
+
+	function writeCursor(v: number) {
+		try {
+			localStorage.setItem(key, String(v));
+		} catch {
+			// private mode: this tablet starts over after a reload
+		}
+	}
+
+	let cursor: number | undefined;
+
+	const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+	async function check() {
+		if (document.visibilityState !== 'visible') return;
+		try {
+			const r = await checkPinned({ integration: integration.id, since: cursor ?? readCursor() });
+			cursor = r.cursor;
+			writeCursor(r.cursor);
+			for (const n of r.news) {
+				const what = [
+					n.photos ? count(n.photos, 'new photo', 'new photos') : '',
+					n.videos ? count(n.videos, 'new video', 'new videos') : ''
+				]
+					.filter(Boolean)
+					.join(' and ');
+				notify.info(n.album, what, {
+					key: `news:${n.pin}`,
+					duration: 30_000,
+					action: n.assets.length
+						? {
+								label: 'Show',
+								run: () => frame.show({ integration, first: n.assets })
+							}
+						: undefined
+				});
+			}
+		} catch {
+			// the server is away for a moment: the next check catches up
+		}
+	}
+
+	$effect(() => {
+		void integration.id;
+		// untracked: calling a command bumps its reactive pending count, which would make this
+		// effect depend on it and re-run (and call the command again) whenever it changes
+		const run = () => void untrack(check);
+		run();
+		const id = setInterval(run, CHECK_MS);
+		const visible = () => run();
+		document.addEventListener('visibilitychange', visible);
+		return () => {
+			clearInterval(id);
+			document.removeEventListener('visibilitychange', visible);
+		};
+	});
+</script>
