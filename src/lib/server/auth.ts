@@ -11,7 +11,7 @@ import { UNLOCK_MINUTES } from '#lib/types.js';
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
-export const ADMIN_COOKIE = 'dash_admin';
+export const ADMIN_COOKIE = 'tavla_admin';
 const SESSION_TTL = UNLOCK_MINUTES * 60_000;
 
 /** scrypt hash of a PIN or password, with its salt. */

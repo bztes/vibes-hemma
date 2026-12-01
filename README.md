@@ -1,4 +1,4 @@
-# Hemma
+# Tavla
 
 A small, vibe-coded home dashboard for a wall tablet or a browser: weather, photos from Immich, music from a Subsonic server and devices from an ESP Matter hub, talking to their APIs directly.
 
@@ -11,9 +11,9 @@ A small, vibe-coded home dashboard for a wall tablet or a browser: weather, phot
 ## Setup
 
 ```sh
-mkdir hemma && cd hemma
-curl -fsSLO https://raw.githubusercontent.com/bztes/vibes-hemma/main/compose.yaml
-curl -fsSL https://raw.githubusercontent.com/bztes/vibes-hemma/main/.env.example -o .env
+mkdir tavla && cd tavla
+curl -fsSLO https://raw.githubusercontent.com/bztes/vibes-tavla/main/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/bztes/vibes-tavla/main/.env.example -o .env
 # adjust .env (ORIGIN, PORT)
 mkdir -p data
 docker compose up -d
@@ -25,11 +25,11 @@ Open `http://<server>:3000` and create the first account. Without https, set `OR
 
 Settings go into `.env` next to `compose.yaml`:
 
-| Variable   | Description                                              |
-| ---------- | -------------------------------------------------------- |
-| `ORIGIN`   | Only for plain http: the URL the app is opened with.     |
-| `DATA_DIR` | Host path of the database (`dash.db`). Default `./data`. |
-| `PORT`     | Host port of the web UI. Default `3000`.                 |
+| Variable   | Description                                             |
+| ---------- | ------------------------------------------------------- |
+| `ORIGIN`   | Only for plain http: the URL the app is opened with.    |
+| `DATA_DIR` | Host path of the database (`app.db`). Default `./data`. |
+| `PORT`     | Host port of the web UI. Default `3000`.                |
 
 ## Updating
 

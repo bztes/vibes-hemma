@@ -12,7 +12,7 @@ import { version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
 import { self as sw } from '$app/service-worker';
 
-const CACHE = `hemma-${version}`;
+const CACHE = `tavla-${version}`;
 /** absolute pathnames of the app shell */
 const ASSETS = new Set(
 	[...immutable, ...assets].map(({ path }) => new URL(path, sw.registration.scope).pathname)
@@ -63,7 +63,7 @@ const OFFLINE_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1917">
-<title>Hemma – offline</title>
+<title>Tavla – offline</title>
 <style>
 	:root { color-scheme: light dark; --bg: #f5f5f4; --fg: #1c1917; --mute: #78716c; }
 	@media (prefers-color-scheme: dark) { :root { --bg: #1b1917; --fg: #e7e5e4; --mute: #a8a29e; } }

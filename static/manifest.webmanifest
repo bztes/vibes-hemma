@@ -1,6 +1,6 @@
 {
-	"name": "Hemma",
-	"short_name": "Hemma",
+	"name": "Tavla",
+	"short_name": "Tavla",
 	"description": "Home dashboard for wall tablets: smart home, music, photos and weather",
 	"id": "/",
 	"start_url": "/",

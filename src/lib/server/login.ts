@@ -13,7 +13,7 @@ import { hashSecret, hashToken, verifySecret } from './auth';
 import { hasTotp } from './totp';
 import { Throttle, penalty } from './throttle';
 
-export const SESSION_COOKIE = 'dash_session';
+export const SESSION_COOKIE = 'tavla_session';
 /** wall tablets stay logged in as long as they are used once in a while */
 const SESSION_DAYS = 90;
 

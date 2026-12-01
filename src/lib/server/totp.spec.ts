@@ -52,9 +52,9 @@ describe('totp', () => {
 		const uri = new URL(otpauthUri(rfcSecret, 'nico'));
 		expect(uri.protocol).toBe('otpauth:');
 		expect(uri.host).toBe('totp');
-		expect(decodeURIComponent(uri.pathname)).toBe('/Vibes Dash:nico');
+		expect(decodeURIComponent(uri.pathname)).toBe('/Tavla:nico');
 		expect(uri.searchParams.get('secret')).toBe(rfcSecret);
-		expect(uri.searchParams.get('issuer')).toBe('Vibes Dash');
+		expect(uri.searchParams.get('issuer')).toBe('Tavla');
 	});
 
 	it('generates 10 unique recovery codes', () => {

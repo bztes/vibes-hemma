@@ -15,7 +15,7 @@
 	const CHECK_MS = 60_000;
 
 	const notify = $derived(notifier(integration));
-	const key = $derived(`dash:immich-cursor:${integration.id}`);
+	const key = $derived(`tavla:immich-cursor:${integration.id}`);
 
 	function readCursor() {
 		try {

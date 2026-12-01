@@ -7,7 +7,7 @@ browser ──▶ pages + remote functions (src/lib/remote) ──▶ src/lib/se
    │                                                              │                       ESP Matter hub,
    └──▶ /media/[integration]/… (songs, covers, photos) ───────────┘                       weather API
                                                                   │
-                                         SQLite (dash.db): users, settings, integrations (config + state)
+                                         SQLite (app.db): users, settings, integrations (config + state)
 ```
 
 Everything runs in one SvelteKit (adapter-node) process. The browser never talks to the services directly: remote functions and the `/media` proxy add the credentials on the server. Each integration keeps its data in the `state` JSON of its row in `integration`, not in tables of its own, so the schema stays the same whatever integration types there are.
@@ -23,7 +23,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-The dev server runs on `http://localhost:5173`. The database (`dash.db`) goes into `./data`, change it with `DATA_DIR`.
+The dev server runs on `http://localhost:5173`. The database (`app.db`) goes into `./data`, change it with `DATA_DIR`.
 
 ## Checks
 
@@ -48,7 +48,7 @@ Migrations in [drizzle/](drizzle/) are applied automatically on server start.
 
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 - User-facing changes get a changeset: `pnpm changeset`, with a short one-line description.
-- On push to `main` the release workflow opens a `chore: release` PR. Merging it bumps the version, updates [CHANGELOG.md](CHANGELOG.md), tags `vX.Y.Z` and publishes the docker image to `ghcr.io/bztes/vibes-hemma` for amd64 and arm64.
+- On push to `main` the release workflow opens a `chore: release` PR. Merging it bumps the version, updates [CHANGELOG.md](CHANGELOG.md), tags `vX.Y.Z` and publishes the docker image to `ghcr.io/bztes/vibes-tavla` for amd64 and arm64.
 - The CI workflow runs check, lint, the server tests and a test build of the image on every push and pull request.
 
 ## Code map

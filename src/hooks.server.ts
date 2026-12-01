@@ -89,6 +89,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const [theme, scheme] = await Promise.all([getSetting('theme'), getSetting('scheme')]);
 	return resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html.replace('%dash.theme%', theme).replace('%dash.scheme%', scheme)
+			html.replace('%app.theme%', theme).replace('%app.scheme%', scheme)
 	});
 };

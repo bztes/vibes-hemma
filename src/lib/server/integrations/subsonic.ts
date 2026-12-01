@@ -16,7 +16,7 @@ export interface SubsonicConfig {
 	apiKey: string;
 }
 
-const CLIENT = 'vibes-dash';
+const CLIENT = 'vibes-tavla';
 const VERSION = '1.16.1';
 
 type Raw = Record<string, unknown>;

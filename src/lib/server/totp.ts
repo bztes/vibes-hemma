@@ -73,7 +73,7 @@ export function verifyCode(secret: string, code: string, lastStep = -1, now = Da
 	return null;
 }
 
-export function otpauthUri(secret: string, account: string, issuer = 'Vibes Dash') {
+export function otpauthUri(secret: string, account: string, issuer = 'Tavla') {
 	const label = encodeURIComponent(`${issuer}:${account}`);
 	const params = new URLSearchParams({
 		secret,

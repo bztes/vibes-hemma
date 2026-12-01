@@ -21,8 +21,8 @@
 	<link rel="icon" href={favicon} />
 	<link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
 	<link rel="manifest" href={asset('manifest.webmanifest')} />
-	<meta name="application-name" content="Hemma" />
-	<meta name="apple-mobile-web-app-title" content="Hemma" />
+	<meta name="application-name" content="Tavla" />
+	<meta name="apple-mobile-web-app-title" content="Tavla" />
 </svelte:head>
 
 {@render children()}
