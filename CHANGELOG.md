@@ -1,5 +1,11 @@
 # @bztes/vibes-tavla
 
+## 0.3.0
+
+### Minor Changes
+
+- [`5336ea8`](https://github.com/bztes/vibes-tavla/commit/5336ea837569cd68c2d7da27e5a780d3d598a73d) Thanks [@bztes](https://github.com/bztes)! - Rename to Tavla, new icon
+
 ## 0.2.0
 
 ### Minor Changes
