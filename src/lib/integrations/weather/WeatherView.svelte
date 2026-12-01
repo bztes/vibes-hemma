@@ -17,7 +17,7 @@
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import { errorMessage } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
-	import { condition } from './codes';
+	import { SKY, condition, type SkyKind } from './codes';
 	import { degrees, hourLabel, placeTime, unitLabels } from './types';
 
 	let { integration }: { integration: IntegrationInfo } = $props();
@@ -34,10 +34,21 @@
 	const today = $derived(w?.days[0]);
 	const units = $derived(w && unitLabels(w.units));
 
-	/** the week's range, so each day's bar sits where its temperatures are */
-	const low = $derived(Math.min(...(w?.days.map((d) => d.min) ?? [0])));
-	const high = $derived(Math.max(...(w?.days.map((d) => d.max) ?? [1])));
-	const pos = (t: number) => ((t - low) / Math.max(1, high - low)) * 100;
+	/** the kinds of weather the week has, for the legend */
+	const kinds = $derived.by(() => {
+		const seen = new Set(w?.days.flatMap((d) => d.hours.map((h) => condition(h.code, h.day).kind)));
+		return (Object.keys(SKY) as SkyKind[]).filter((k) => seen.has(k));
+	});
+	/** the hours whose temperatures are written on a day's strip, each where its hour begins;
+	 * narrow screens only have room for those at 6, 12 and 18 o'clock */
+	const LABELLED = [3, 6, 9, 12, 15, 18, 21];
+
+	/** where now is on today's strip, in %, if it is on it */
+	const nowAt = $derived.by(() => {
+		if (!w || !today?.hours.length) return null;
+		const at = ((w.current.time - today.date) / (today.hours.length * 3_600_000)) * 100;
+		return at >= 0 && at <= 100 ? at : null;
+	});
 
 	const dayLabel = (date: number, i: number) =>
 		i === 0 ? 'Today' : placeTime(w!, date, { weekday: 'short' });
@@ -131,36 +142,65 @@
 
 			<section class="grid gap-3">
 				<h2 class="text-lg font-semibold">7 days</h2>
-				<ol class="divide-y divide-line rounded-3xl bg-surface px-5">
-					{#each w.days as d, i (d.date)}
-						{@const c = condition(d.code)}
-						<li
-							class="grid grid-cols-[3.5rem_2rem_3.5rem_1fr] items-center gap-3 py-3 sm:grid-cols-[5rem_2rem_4rem_1fr]"
-						>
-							<span class="font-medium">{dayLabel(d.date, i)}</span>
-							<c.icon class={['size-7', c.tone]} aria-label={c.label} />
-							<span
-								class={[
-									'flex items-center gap-0.5 text-xs tabular-nums',
-									d.rain && d.rain >= 30 ? 'text-sky-500' : 'text-muted'
-								]}
+				<div class="rounded-3xl bg-surface px-3 sm:px-5">
+					<ol class="divide-y divide-line">
+						{#each w.days as d, i (d.date)}
+							{@const c = condition(d.code)}
+							<li
+								class="grid grid-cols-[2.75rem_1.75rem_2rem_1fr_2rem] items-center gap-2 py-2.5 tabular-nums sm:grid-cols-[4.5rem_2rem_2.5rem_1fr_2.5rem] sm:gap-3"
 							>
-								{#if d.rain !== null}<Droplet class="size-3" />{d.rain}%{/if}
-							</span>
-							<span class="flex items-center gap-3 tabular-nums">
-								<span class="w-9 text-right text-muted">{degrees(d.min)}</span>
-								<span class="relative h-1.5 flex-1 rounded-full bg-raised">
-									<span
-										class="absolute inset-y-0 rounded-full bg-linear-to-r from-sky-400 to-amber-400"
-										style:left="{pos(d.min)}%"
-										style:right="{100 - pos(d.max)}%"
-									></span>
+								<span class="font-medium">{dayLabel(d.date, i)}</span>
+								<c.icon class={['size-6', c.tone]} aria-label={c.label} />
+								<span class="text-right text-muted" title="Low">{degrees(d.min)}</span>
+								<span class="relative h-7">
+									{#if d.hours.length}
+										<span
+											class="absolute inset-0 grid overflow-hidden rounded-md"
+											style:grid-template-columns="repeat({d.hours.length}, 1fr)"
+										>
+											{#each d.hours as h (h.time)}
+												<span class={SKY[condition(h.code, h.day).kind].bg}></span>
+											{/each}
+										</span>
+										{#each LABELLED as n (n)}
+											{@const h = d.hours[n]}
+											{#if h}
+												<span
+													class={[
+														'pointer-events-none absolute top-1/2 -translate-1/2 rounded bg-surface/80 px-1 text-xs leading-4 font-medium tabular-nums',
+														n % 6 && 'max-sm:hidden'
+													]}
+													style:left="{(n / d.hours.length) * 100}%"
+												>
+													{degrees(h.temp)}
+												</span>
+											{/if}
+										{/each}
+										{#if i === 0 && nowAt !== null}
+											<span
+												class="absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full bg-fg ring-2 ring-surface"
+												style:left="{nowAt}%"
+												title="Now"
+											></span>
+										{/if}
+									{/if}
 								</span>
-								<span class="w-9 font-semibold">{degrees(d.max)}</span>
-							</span>
-						</li>
-					{/each}
-				</ol>
+								<span class="font-semibold" title="High">{degrees(d.max)}</span>
+							</li>
+						{/each}
+					</ol>
+					{#if kinds.length}
+						<ul
+							class="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line py-3 text-xs text-muted"
+						>
+							{#each kinds as k (k)}
+								<li class="flex items-center gap-1.5">
+									<span class={['size-3 rounded-sm', SKY[k].bg]}></span>{SKY[k].label}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
 			</section>
 
 			<p class="text-xs text-muted">

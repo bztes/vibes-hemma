@@ -31,6 +31,8 @@ export interface WeatherDay {
 	code: number;
 	min: number;
 	max: number;
+	/** its hours from midnight on, for the 7-day list */
+	hours: WeatherHour[];
 	rain: number | null;
 	sunrise: number;
 	sunset: number;

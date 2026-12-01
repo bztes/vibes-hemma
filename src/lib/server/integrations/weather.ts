@@ -113,22 +113,36 @@ export async function fetchWeather(place: Place, units: Units): Promise<Weather>
 	const d = (body.daily ?? {}) as Raw;
 	const now = num(cur.time);
 
-	const hourTimes = arr(h, 'time').map(num);
+	const [temps, rains, codes, isDay] = [
+		'temperature_2m',
+		'precipitation_probability',
+		'weather_code',
+		'is_day'
+	].map((key) => arr(h, key));
+	const allHours = arr(h, 'time').map((t, j) => ({
+		time: num(t) * 1000,
+		temp: num(temps[j]),
+		rain: numOrNull(rains[j]),
+		code: num(codes[j]),
+		day: isDay[j] !== 0
+	}));
 	// the hour the current conditions fall in, then the next 23
 	const first = Math.max(
 		0,
-		hourTimes.findLastIndex((t) => t <= now)
+		allHours.findLastIndex((x) => x.time <= now * 1000)
 	);
-	const hours = hourTimes.slice(first, first + 24).map((t, i) => ({
-		time: t * 1000,
-		temp: num(arr(h, 'temperature_2m')[first + i]),
-		rain: numOrNull(arr(h, 'precipitation_probability')[first + i]),
-		code: num(arr(h, 'weather_code')[first + i]),
-		day: arr(h, 'is_day')[first + i] !== 0
-	}));
+	const hours = allHours.slice(first, first + 24);
 
-	const days = arr(d, 'time').map((t, i) => ({
-		date: num(t) * 1000,
+	const dayTimes = arr(d, 'time').map((t) => num(t) * 1000);
+	/** the index of the first hour at or after a time */
+	const hourAt = (t: number) => {
+		const j = allHours.findIndex((x) => x.time >= t);
+		return j < 0 ? allHours.length : j;
+	};
+	const days = dayTimes.map((t, i) => ({
+		date: t,
+		// from the day's midnight to the next (23 or 25 hours on a clock change)
+		hours: allHours.slice(hourAt(t), hourAt(dayTimes[i + 1] ?? t + 86_400_000)),
 		code: num(arr(d, 'weather_code')[i]),
 		min: num(arr(d, 'temperature_2m_min')[i]),
 		max: num(arr(d, 'temperature_2m_max')[i]),
@@ -165,7 +179,8 @@ const pending = new Map<string, Promise<Weather>>();
 export async function weatherFor(id: string, config: WeatherConfig): Promise<Weather> {
 	const units = unitsOf(config);
 	const query = config.location.trim();
-	const key = `${query}|${units}`;
+	// the version changes with the forecast's shape, so older cached ones are fetched again
+	const key = `v2|${query}|${units}`;
 	const state = await readState<WeatherState>(id);
 	const cached = state.cache?.key === key ? state.cache : undefined;
 	if (cached && Date.now() - cached.at < FRESH_MS) return cached.weather;
