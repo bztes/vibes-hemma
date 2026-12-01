@@ -89,7 +89,7 @@
 		{#each options as o (o.value)}
 			<button
 				class={[
-					'grid gap-2 rounded-xl border bg-surface p-2 text-left transition-colors',
+					'grid gap-2 rounded-2xl border bg-surface p-2 text-left transition-colors',
 					current === o.value
 						? 'border-primary ring-1 ring-primary'
 						: 'border-line hover:border-muted'
@@ -97,7 +97,7 @@
 				aria-pressed={current === o.value}
 				onclick={() => choose(o.value)}
 			>
-				<span class="block h-16 rounded-lg border border-line" style:background={o.preview}></span>
+				<span class="block h-16 rounded-xl border border-line" style:background={o.preview}></span>
 				<span class="flex items-center gap-1.5 px-1 pb-0.5 text-sm font-medium">
 					<o.icon class="size-4" />
 					{o.label}
@@ -118,7 +118,7 @@
 			<button
 				data-scheme={s.id}
 				class={[
-					'grid justify-items-center gap-2 rounded-xl border bg-surface p-3 transition-colors',
+					'grid justify-items-center gap-2 rounded-2xl border bg-surface p-3 transition-colors',
 					active ? 'border-primary ring-1 ring-primary' : 'border-line hover:border-muted'
 				]}
 				aria-pressed={active}

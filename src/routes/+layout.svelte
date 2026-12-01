@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	// self-hosted, so the wall display works offline; the opsz axis gives the big clock Inter's display cut
+	import '@fontsource-variable/inter/opsz.css';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import Toaster from '#lib/components/ui/Toaster.svelte';

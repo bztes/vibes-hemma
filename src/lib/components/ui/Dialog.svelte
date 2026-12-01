@@ -35,7 +35,7 @@
 <dialog
 	bind:this={dialog}
 	class={[
-		'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-fg shadow-2xl open:flex open:animate-slide-up',
+		'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl border border-line bg-surface p-0 text-fg shadow-2xl open:flex open:animate-slide-up',
 		widths[size]
 	]}
 	onclose={() => {

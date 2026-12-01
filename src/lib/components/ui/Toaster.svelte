@@ -48,7 +48,7 @@
 			animate:flip={{ duration: 200 }}
 			in:fly={{ y: 12, duration: 200 }}
 			out:fly={{ x: 40, duration: 150 }}
-			class="pointer-events-auto flex items-start gap-3 rounded-xl border border-line bg-surface/95 p-3.5 shadow-xl backdrop-blur"
+			class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-xl backdrop-blur"
 		>
 			<Icon class={['mt-0.5 size-4 shrink-0', colors[t.tone]]} />
 			<div class="min-w-0 flex-1">
@@ -65,14 +65,14 @@
 			</div>
 			{#if t.action}
 				<button
-					class="-my-1 shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-raised"
+					class="-my-1 shrink-0 rounded-xl px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-raised"
 					onclick={() => run(t)}
 				>
 					{t.action.label}
 				</button>
 			{/if}
 			<button
-				class="rounded p-0.5 text-muted hover:text-fg"
+				class="rounded-full p-0.5 text-muted hover:text-fg"
 				onclick={() => dismiss(t.id)}
 				aria-label="Dismiss"
 			>

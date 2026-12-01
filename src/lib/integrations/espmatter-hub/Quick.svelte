@@ -34,7 +34,7 @@
 {#if scenes.length}
 	<HomeTile size={homeSize(integration)} class="flex flex-col gap-3 bg-surface p-4">
 		<button
-			class="flex items-center gap-2 self-start rounded-lg text-sm font-semibold text-muted hover:text-fg [&_svg]:size-4"
+			class="flex items-center gap-2 self-start rounded-xl text-sm font-semibold text-muted hover:text-fg [&_svg]:size-4"
 			onclick={onopen}
 		>
 			<Icon />{integration.name} · Scenes

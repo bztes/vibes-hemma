@@ -88,7 +88,7 @@
 				Save these recovery codes somewhere safe (for example in your password manager). Each one
 				lets you sign in once if you lose your phone. <strong>They are shown only now.</strong>
 			</p>
-			<ul class="grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg bg-raised p-4 font-mono text-sm">
+			<ul class="grid grid-cols-2 gap-x-6 gap-y-1 rounded-2xl bg-raised p-4 font-mono text-sm">
 				{#each codes as code (code)}<li>{code}</li>{/each}
 			</ul>
 			<div class="flex justify-end gap-2">
@@ -112,7 +112,7 @@
 		</div>
 	{:else if setup}
 		<div class="grid gap-5 sm:grid-cols-[10rem_1fr]">
-			<div class="rounded-lg bg-white p-2 [&_svg]:h-auto [&_svg]:w-full">
+			<div class="rounded-2xl bg-white p-2 [&_svg]:h-auto [&_svg]:w-full">
 				<!-- server-generated svg from our own otpauth uri -->
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 				{@html setup.qr}

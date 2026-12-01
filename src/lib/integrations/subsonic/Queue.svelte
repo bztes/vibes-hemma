@@ -27,13 +27,13 @@
 	<ol class="-mx-3 grid">
 		{#each player.queue as s, i (`${i}:${s.id}`)}
 			{@const playing = i === player.index}
-			<li class={['group flex items-center gap-1 rounded-xl', playing && 'bg-raised']}>
+			<li class={['group flex items-center gap-1 rounded-2xl', playing && 'bg-raised']}>
 				<button
 					{@attach (node: HTMLElement) => {
 						if (playing) current(node);
 					}}
 					class={[
-						'flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors',
+						'flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors',
 						!playing && 'hover:bg-raised',
 						i < player.index && 'opacity-60'
 					]}
@@ -43,7 +43,7 @@
 						integration={player.integration ?? ''}
 						cover={s.coverArt}
 						size={120}
-						class="size-11 shrink-0 rounded-lg"
+						class="size-11 shrink-0 rounded-xl"
 					/>
 					<span class="min-w-0 flex-1">
 						<span class={['block truncate font-medium', playing && 'text-primary']}>{s.title}</span>

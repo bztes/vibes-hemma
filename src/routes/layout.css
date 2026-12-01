@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-	--font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
 	/*
@@ -227,6 +227,18 @@
 	}
 	dialog::backdrop {
 		@apply bg-black/60 backdrop-blur-sm;
+	}
+
+	/* asked for less motion: everything settles at once; only spinners keep turning, they say "busy" */
+	@media (prefers-reduced-motion: reduce) {
+		*:not(.animate-spin),
+		::before,
+		::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
 	}
 }
 

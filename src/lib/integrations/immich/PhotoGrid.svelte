@@ -39,7 +39,7 @@
 >
 	{#each photos.items as p, i (p.id)}
 		<button
-			class="relative aspect-square overflow-hidden rounded-md transition-transform active:scale-[0.97]"
+			class="relative aspect-square overflow-hidden rounded-xl transition-transform active:scale-[0.97]"
 			aria-label={p.name ?? 'Photo'}
 			onclick={() => {
 				index = i;

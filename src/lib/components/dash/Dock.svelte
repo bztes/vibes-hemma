@@ -59,7 +59,7 @@
 	});
 
 	const item = (active: boolean) => [
-		'group relative grid size-12 place-items-center rounded-2xl transition-[background-color,color,transform] duration-150 active:scale-95 [&_svg]:size-5',
+		'flex w-16 flex-col items-center gap-1 rounded-2xl px-1 pt-2 pb-1.5 transition-[background-color,color,transform] duration-150 active:scale-95 [&_svg]:size-5',
 		'focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
 		active ? 'bg-primary/15 text-primary' : 'text-muted hover:bg-raised hover:text-fg'
 	];
@@ -100,14 +100,9 @@
 >
 	<span class="clock text-[13px] font-semibold text-muted tabular-nums">{clock.time}</span>
 
-	<a
-		href={resolve('/(dash)')}
-		class={item(onHome)}
-		aria-label="Home"
-		aria-current={onHome ? 'page' : undefined}
-	>
+	<a href={resolve('/(dash)')} class={item(onHome)} aria-current={onHome ? 'page' : undefined}>
 		<LayoutDashboard />
-		<span class="tip">Home</span>
+		<span class="label">Home</span>
 	</a>
 
 	<span class="sep bg-line"></span>
@@ -118,12 +113,11 @@
 			<a
 				href={resolve('/(dash)/app/[id]', { id: a.id })}
 				class={item(a.id === activeId)}
-				aria-label={a.name}
 				aria-current={a.id === activeId ? 'page' : undefined}
 				onclick={hide}
 			>
 				<Icon />
-				<span class="tip">{a.name}</span>
+				<span class="label">{a.name}</span>
 			</a>
 		{/each}
 	</div>
@@ -133,12 +127,11 @@
 	<a
 		href={resolve('/(dash)/settings')}
 		class={item(onSettings)}
-		aria-label="Settings"
 		aria-current={onSettings ? 'page' : undefined}
 		onclick={hide}
 	>
 		<SlidersVertical />
-		<span class="tip">Settings</span>
+		<span class="label">Settings</span>
 	</a>
 </nav>
 
@@ -209,22 +202,15 @@
 		margin: 0.125rem 0;
 		flex-shrink: 0;
 	}
-	.tip {
-		position: absolute;
-		left: calc(100% + 0.75rem);
+	/* visible names: a wall tablet has no hover to reveal them */
+	.label {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
-		padding: 0.25rem 0.5rem;
-		border-radius: 0.375rem;
-		font-size: 0.75rem;
-		background: var(--color-fg);
-		color: var(--color-bg);
-		pointer-events: none;
-		opacity: 0;
-		transition: opacity 120ms;
-	}
-	a:hover .tip,
-	a:focus-visible .tip {
-		opacity: 1;
+		font-size: 0.6875rem;
+		font-weight: 500;
+		line-height: 1rem;
 	}
 
 	/* phones: handle and dock at the bottom, like a home bar */
@@ -261,8 +247,7 @@
 			overflow-x: auto;
 			scrollbar-width: none;
 		}
-		.clock,
-		.tip {
+		.clock {
 			display: none;
 		}
 		.sep {

@@ -3,7 +3,7 @@
 
 	export const card = tv({
 		slots: {
-			root: 'rounded-2xl bg-surface',
+			root: 'rounded-3xl bg-surface',
 			header: 'flex flex-wrap items-center justify-between gap-3 px-5 pt-4',
 			title: 'font-semibold',
 			description: 'text-sm text-muted',

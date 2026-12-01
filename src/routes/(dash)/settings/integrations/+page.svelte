@@ -233,7 +233,7 @@
 				{@const t = INTEGRATIONS[kind]}
 				{@const Icon = iconFor(t.icon)}
 				<button
-					class="flex items-center gap-3 rounded-xl border border-line p-3 text-left transition-colors hover:border-muted hover:bg-raised"
+					class="flex items-center gap-3 rounded-2xl border border-line p-3 text-left transition-colors hover:border-muted hover:bg-raised"
 					onclick={() => pick(kind)}
 				>
 					<span
@@ -274,7 +274,7 @@
 						/>
 					{/if}
 					{#if f.permissions?.length}
-						<div class="grid gap-1 rounded-xl border border-line p-2.5 text-xs">
+						<div class="grid gap-1 rounded-2xl border border-line p-2.5 text-xs">
 							<p class="font-medium">Required permissions</p>
 							<ul class="grid gap-1">
 								{#each f.permissions as p (p.name)}
@@ -311,7 +311,7 @@
 		{#if status}
 			<p
 				class={[
-					'flex w-full items-start gap-2 rounded-lg px-3 py-2 text-sm',
+					'flex w-full items-start gap-2 rounded-xl px-3 py-2 text-sm',
 					status.ok ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
 				]}
 				role="status"

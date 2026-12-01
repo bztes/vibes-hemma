@@ -3,6 +3,8 @@
 
 	export const button = tv({
 		base: [
+			// the ::after keeps the touch target at least 44px, even where the button looks smaller
+			"relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 after:content-['']",
 			'inline-flex shrink-0 items-center justify-center gap-2 font-medium whitespace-nowrap select-none',
 			'transition-[background-color,color,transform,opacity] duration-150 active:scale-[0.97]',
 			'focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
@@ -18,11 +20,11 @@
 				'danger-ghost': 'text-danger hover:bg-danger/10'
 			},
 			size: {
-				xs: 'h-7 rounded-md px-2 text-xs [&_svg]:size-3.5',
+				xs: 'h-7 rounded-full px-2.5 text-xs [&_svg]:size-3.5',
 				sm: 'h-8 rounded-full px-3.5 text-sm',
-				md: 'h-10 rounded-full px-5 text-sm',
+				md: 'h-11 rounded-full px-5 text-sm',
 				lg: 'h-12 rounded-full px-6 text-base',
-				icon: 'size-10 rounded-full [&_svg]:size-5',
+				icon: 'size-11 rounded-full [&_svg]:size-5',
 				'icon-sm': 'size-8 rounded-full',
 				'icon-xs': 'size-7 rounded-full [&_svg]:size-3.5',
 				'icon-lg': 'size-14 rounded-full [&_svg]:size-6'
