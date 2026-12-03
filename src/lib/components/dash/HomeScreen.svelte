@@ -36,10 +36,7 @@
 	});
 </script>
 
-<!-- extra room for the dock, which stays on screen here: bottom on phones, left on tablets -->
-<div
-	class="absolute inset-0 scrollbar-thin overflow-y-auto px-4 pt-6 pb-24 md:py-8 md:pr-10 md:pl-28"
->
+<div class="absolute inset-0 scrollbar-thin overflow-y-auto px-4 pt-6 pb-10 md:px-10 md:py-8">
 	<!-- measures the space and the gap (the `gap-x-…` is only read, see the effect) -->
 	<div bind:this={space} class="gap-x-3 md:gap-x-4">
 		<div

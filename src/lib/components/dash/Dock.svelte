@@ -8,7 +8,6 @@
 		apps: { id: string; name: string; icon: string }[];
 		/** app shown right now, null on the home screen and in settings */
 		activeId: string | null;
-		/** on the home screen the dock stays on screen: no handle, no auto-hide */
 		onHome: boolean;
 		onSettings: boolean;
 	}
@@ -18,23 +17,21 @@
 	/** The dock hides itself after this long without a touch. */
 	const HIDE_AFTER = 5000;
 
-	let shown = $state(false);
-	const open = $derived(onHome || shown);
+	let open = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function show() {
-		shown = true;
+		open = true;
 		keepOpen();
 	}
 
 	function hide() {
 		clearTimeout(timer);
-		shown = false;
+		open = false;
 	}
 
 	function keepOpen() {
 		clearTimeout(timer);
-		if (onHome) return;
 		timer = setTimeout(hide, HIDE_AFTER);
 	}
 
@@ -53,11 +50,6 @@
 
 	$effect(() => () => clearTimeout(timer));
 
-	// once on home, forget the manual open, so the dock hides when we leave home
-	$effect(() => {
-		if (onHome) hide();
-	});
-
 	const item = (active: boolean) => [
 		'flex w-16 flex-col items-center gap-1 rounded-2xl px-1 pt-2 pb-1.5 transition-[background-color,color,transform] duration-150 active:scale-95 [&_svg]:size-5',
 		'focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
@@ -68,24 +60,22 @@
 <svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && hide()} />
 
 <!-- a backdrop catches the tap outside the dock -->
-{#if open && !onHome}
+{#if open}
 	<button class="absolute inset-0 z-40 cursor-default" aria-label="Hide apps" onclick={hide}
 	></button>
 {/if}
 
-{#if !onHome}
-	<button
-		class="handle z-40"
-		aria-label="Show apps"
-		aria-expanded={open}
-		onclick={show}
-		{onpointerdown}
-		{onpointermove}
-		onpointerup={() => (start = null)}
-	>
-		<span></span>
-	</button>
-{/if}
+<button
+	class="handle z-40"
+	aria-label="Show apps"
+	aria-expanded={open}
+	onclick={show}
+	{onpointerdown}
+	{onpointermove}
+	onpointerup={() => (start = null)}
+>
+	<span></span>
+</button>
 
 <nav
 	class={[
@@ -100,7 +90,12 @@
 >
 	<span class="clock text-[13px] font-semibold text-muted tabular-nums">{clock.time}</span>
 
-	<a href={resolve('/(dash)')} class={item(onHome)} aria-current={onHome ? 'page' : undefined}>
+	<a
+		href={resolve('/(dash)')}
+		class={item(onHome)}
+		aria-current={onHome ? 'page' : undefined}
+		onclick={hide}
+	>
 		<LayoutDashboard />
 		<span class="label">Home</span>
 	</a>
