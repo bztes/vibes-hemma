@@ -3,9 +3,11 @@
 	import {
 		getHomeAfter,
 		getScheme,
+		getScreenOffAfter,
 		getTheme,
 		setHomeAfter,
 		setScheme,
+		setScreenOffAfter,
 		setTheme
 	} from '#lib/remote/settings.remote.js';
 	import { theme } from '#lib/theme.svelte.js';
@@ -15,22 +17,34 @@
 	import {
 		HOME_AFTER,
 		SCHEMES,
+		SCREEN_OFF_AFTER,
 		type HomeAfter,
 		type SchemeId,
+		type ScreenOffAfter,
 		type ThemeChoice
 	} from '#lib/types.js';
 
 	const current = $derived(await getTheme());
 	const currentScheme = $derived(await getScheme());
 	const homeAfter = $derived(await getHomeAfter());
+	const screenOffAfter = $derived(await getScreenOffAfter());
 
-	const afterLabel = (s: number) => (s === 0 ? 'Never' : s < 60 ? `${s} s` : `${s / 60} min`);
+	const afterLabel = (s: number) =>
+		s === 0 ? 'Never' : s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`;
 
 	async function chooseHomeAfter(seconds: HomeAfter) {
 		try {
 			await setHomeAfter(seconds);
 		} catch (e) {
 			toast.error('Could not save the home screen setting', e);
+		}
+	}
+
+	async function chooseScreenOffAfter(seconds: ScreenOffAfter) {
+		try {
+			await setScreenOffAfter(seconds);
+		} catch (e) {
+			toast.error('Could not save the screen setting', e);
 		}
 	}
 
@@ -145,5 +159,18 @@
 		options={HOME_AFTER.map((s) => ({ value: s, label: afterLabel(s) }))}
 		value={homeAfter}
 		onchange={chooseHomeAfter}
+	/>
+</Card>
+
+<Card
+	class="border border-line"
+	title="Screen"
+	description="When nobody touches a tablet for this long, its screen turns off. A touch or a notification turns it on again. In Fully Kiosk Browser the screen really turns off; in other browsers it goes black and the tablet stays awake (needs https)."
+>
+	<Segmented
+		label="Screen off after"
+		options={SCREEN_OFF_AFTER.map((s) => ({ value: s, label: afterLabel(s) }))}
+		value={screenOffAfter}
+		onchange={chooseScreenOffAfter}
 	/>
 </Card>

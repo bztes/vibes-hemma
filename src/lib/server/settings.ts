@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from './db';
 import { setting } from './db/schema';
-import type { HomeAfter, SchemeId, ThemeChoice } from '#lib/types.js';
+import type { HomeAfter, SchemeId, ScreenOffAfter, ThemeChoice } from '#lib/types.js';
 
 interface Settings {
 	theme: ThemeChoice;
@@ -11,9 +11,17 @@ interface Settings {
 	pinHash: string | null;
 	/** seconds without a touch before the tablets go back to the home screen; 0 = never */
 	homeAfter: HomeAfter;
+	/** seconds without a touch before the tablets turn their screen off; 0 = never */
+	screenOffAfter: ScreenOffAfter;
 }
 
-const DEFAULTS: Settings = { theme: 'system', scheme: 'amber', pinHash: null, homeAfter: 120 };
+const DEFAULTS: Settings = {
+	theme: 'system',
+	scheme: 'amber',
+	pinHash: null,
+	homeAfter: 120,
+	screenOffAfter: 600
+};
 
 /** Read on every request (theme, scheme); setSetting is the only writer, so it keeps this current. */
 const cache = new Map<keyof Settings, unknown>();

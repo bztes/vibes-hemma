@@ -3,6 +3,7 @@
  * so music keeps going while another view is open.
  */
 import { scrobble } from '#lib/remote/subsonic.remote.js';
+import { screen } from '#lib/screen.svelte.js';
 import { coverUrl, streamUrl, type Song } from './types';
 
 class Player {
@@ -65,7 +66,7 @@ class Player {
 
 	previous() {
 		// like every player: back to the start first
-		if (this.time > 3 || this.index === 0) this.seek(0);
+		if ((this.audio?.currentTime ?? this.time) > 3 || this.index === 0) this.seek(0);
 		else this.go(this.index - 1);
 	}
 
@@ -81,9 +82,9 @@ class Player {
 		this.integration = null;
 	}
 
-	/** from the audio element */
+	/** from the audio element; the shown time stands still while the screen is off */
 	progress(time: number) {
-		this.time = time;
+		if (!screen.off) this.time = time;
 		const song = this.current;
 		const total = this.duration || song?.duration || 0;
 		const key = `${this.index}:${song?.id}`;

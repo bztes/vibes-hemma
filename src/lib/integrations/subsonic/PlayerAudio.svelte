@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { notifier, type ToastHandle } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
+	import { screen } from '#lib/screen.svelte.js';
 	import { player } from './player.svelte';
 
 	/** the Subsonic integrations */
@@ -91,6 +92,11 @@
 		navigator.mediaSession.setActionHandler('pause', () => (player.playing = false));
 		navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
 		navigator.mediaSession.setActionHandler('previoustrack', () => player.previous());
+	});
+
+	// the time stood still while the screen was off
+	$effect(() => {
+		if (!screen.off && audio) player.progress(audio.currentTime);
 	});
 </script>
 

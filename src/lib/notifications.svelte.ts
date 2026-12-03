@@ -15,6 +15,7 @@
  */
 import { browser } from '$app/env';
 import { playToastSound } from './notification-sound.js';
+import { screen } from './screen.svelte.js';
 
 export type ToastTone = 'success' | 'error' | 'warning' | 'info' | 'loading';
 
@@ -129,6 +130,12 @@ export function dismissAll() {
 
 const noop: ToastHandle = { id: -1, update() {}, dismiss() {} };
 
+/** A new toast chimes and turns the screen on, so it is seen on a sleeping wall tablet. */
+function ring(tone: ToastTone) {
+	playToastSound(tone);
+	screen.wake();
+}
+
 function put(id: number | undefined, o: ToastOptions): ToastHandle {
 	const tone = o.tone ?? 'info';
 	const item: Toast = {
@@ -146,7 +153,7 @@ function put(id: number | undefined, o: ToastOptions): ToastHandle {
 
 	if (i !== -1) {
 		// a repeat by key rings again; an update by handle only when its tone changed
-		if (id === undefined || toasts[i].tone !== tone) playToastSound(tone);
+		if (id === undefined || toasts[i].tone !== tone) ring(tone);
 		item.id = toasts[i].id;
 		toasts[i] = item;
 	} else if (id !== undefined) {
@@ -154,7 +161,7 @@ function put(id: number | undefined, o: ToastOptions): ToastHandle {
 	} else {
 		item.id = next++;
 		toasts.push(item);
-		playToastSound(tone);
+		ring(tone);
 		while (toasts.length > MAX_SHOWN) dismiss(toasts[0].id);
 	}
 

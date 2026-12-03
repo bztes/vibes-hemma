@@ -3,9 +3,11 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { listIntegrations } from '#lib/remote/integrations.remote.js';
-	import { getHomeAfter } from '#lib/remote/settings.remote.js';
+	import { getHomeAfter, getScreenOffAfter } from '#lib/remote/settings.remote.js';
+	import { screen } from '#lib/screen.svelte.js';
 	import Dock from '#lib/components/dash/Dock.svelte';
 	import HomeScreen from '#lib/components/dash/HomeScreen.svelte';
+	import ScreenOff from '#lib/components/dash/ScreenOff.svelte';
 	import IntegrationView from '#lib/integrations/IntegrationView.svelte';
 	import { SERVICES } from '#lib/integrations/registry.js';
 	import type { LayoutProps } from './$types';
@@ -14,6 +16,7 @@
 
 	const integrations = $derived(await listIntegrations());
 	const homeAfter = $derived(await getHomeAfter());
+	const screenOffAfter = $derived(await getScreenOffAfter());
 
 	const onSettings = $derived(page.route.id?.startsWith('/(dash)/settings') ?? false);
 	const requestedId = $derived(page.params.id);
@@ -24,6 +27,7 @@
 	let idle: ReturnType<typeof setTimeout> | undefined;
 
 	function touched() {
+		screen.touched();
 		clearTimeout(idle);
 		if (onHome || !homeAfter) return;
 		idle = setTimeout(() => void goto(resolve('/(dash)')), homeAfter * 1000);
@@ -35,6 +39,12 @@
 		touched();
 		return () => clearTimeout(idle);
 	});
+
+	// the screen goes off after a longer while, and on again with a touch or a notification
+	$effect(() => {
+		screen.setTimeout(screenOffAfter);
+		return () => screen.setTimeout(0);
+	});
 </script>
 
 <svelte:window onpointerdowncapture={touched} onkeydowncapture={touched} onwheelcapture={touched} />
@@ -43,7 +53,13 @@
 	<title>{onSettings ? 'Settings' : (active?.name ?? 'Home')}</title>
 </svelte:head>
 
-<div class="relative h-dvh w-full overflow-hidden bg-bg">
+<!-- while the screen is off, the browser skips drawing the dashboard; everything stays loaded -->
+<div
+	class={[
+		'relative h-dvh w-full overflow-hidden bg-bg',
+		screen.off && '[content-visibility:hidden]'
+	]}
+>
 	{#if active}
 		{#key active.id}
 			<IntegrationView integration={active} />
@@ -60,3 +76,5 @@
 {#each SERVICES as { kind, Services } (kind)}
 	<Services integrations={integrations.filter((i) => i.type === kind)} />
 {/each}
+
+<ScreenOff />

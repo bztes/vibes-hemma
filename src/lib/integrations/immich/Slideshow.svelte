@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
+	import { screen } from '#lib/screen.svelte.js';
 	import { photoUrl, type SlideshowControls } from './types';
 
 	interface Props {
@@ -106,7 +107,8 @@
 
 	$effect(() => {
 		void shown;
-		if (paused || order.length < 2) return;
+		// while the screen is off it stays on this photo, and goes on from it when the screen is on
+		if (paused || screen.off || order.length < 2) return;
 		const id = setTimeout(next, seconds * 1000);
 		return () => clearTimeout(id);
 	});

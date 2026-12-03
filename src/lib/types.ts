@@ -29,3 +29,8 @@ export const UNLOCK_MINUTES = 15;
 export const HOME_AFTER = [0, 30, 60, 120, 300, 600] as const;
 
 export type HomeAfter = (typeof HOME_AFTER)[number];
+
+/** Choices for turning the screen off when nobody touches the tablet, in seconds. */
+export const SCREEN_OFF_AFTER = [0, 60, 300, 600, 1800, 3600] as const;
+
+export type ScreenOffAfter = (typeof SCREEN_OFF_AFTER)[number];
