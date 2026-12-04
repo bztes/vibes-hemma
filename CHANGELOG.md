@@ -1,5 +1,61 @@
 # @bztes/vibes-tavla
 
+## 0.4.0
+
+### Minor Changes
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Ambient photo screen after idle time; same-size app tiles on home replace the dock.
+
+- [`d8e79f9`](https://github.com/bztes/vibes-tavla/commit/d8e79f9d530d133616a081875902f6c9f8e8ae2e) Thanks [@bztes](https://github.com/bztes)! - Ambient screen shows new pinned-album photos; a tap opens just the new photos.
+
+- [`d6b7ca7`](https://github.com/bztes/vibes-tavla/commit/d6b7ca7325c5453146971f5ab423414d50f6cd58) Thanks [@bztes](https://github.com/bztes)! - Android kiosk app that shows Tavla full screen; download it from Settings or `/tavla.apk`.
+
+- [`b0de161`](https://github.com/bztes/vibes-tavla/commit/b0de16195ce229ded1eb3322ae7281c909268a15) Thanks [@bztes](https://github.com/bztes)! - Slideshows start from an open photo with the play button, replacing the album's Slideshow button.
+
+- [`71ee517`](https://github.com/bztes/vibes-tavla/commit/71ee51709ee8ac2587d9f8d05eba9f00756e3bc4) Thanks [@bztes](https://github.com/bztes)! - Each device keeps its own PIN unlock, idle timers, theme and color scheme per user; a Devices page manages them.
+
+- [`aaee566`](https://github.com/bztes/vibes-tavla/commit/aaee56635e788d88fbba96117aa29df4ca5c80ef) Thanks [@bztes](https://github.com/bztes)! - Turn the screen off after a set idle time; a touch or notification wakes it.
+
+### Patch Changes
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - The Immich slideshow no longer shows the time and date.
+
+- [`d8e79f9`](https://github.com/bztes/vibes-tavla/commit/d8e79f9d530d133616a081875902f6c9f8e8ae2e) Thanks [@bztes](https://github.com/bztes)! - Photos count as new for 7 days instead of 3.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Apps out of sight and tiles behind the ambient screen stop polling and pause their slideshows.
+
+- [`50d8396`](https://github.com/bztes/vibes-tavla/commit/50d839647cfd6041f4a9932e0145eb1d801f1807) Thanks [@bztes](https://github.com/bztes)! - The dock on the home screen now floats and hides like on every other page.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Show opens the album of new Immich photos full screen, at the new ones.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Full screen photos show the album name instead of the file name.
+
+- [`b0de161`](https://github.com/bztes/vibes-tavla/commit/b0de16195ce229ded1eb3322ae7281c909268a15) Thanks [@bztes](https://github.com/bztes)! - The photo viewer fills empty space with a blurred copy of the photo instead of black.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Rename the music app's Home tab to Discover.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Show the music tabs only on the first page; keep the app's name next to back in music and photos.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Remove the music app's Shuffle all button.
+
+- [`d8e79f9`](https://github.com/bztes/vibes-tavla/commit/d8e79f9d530d133616a081875902f6c9f8e8ae2e) Thanks [@bztes](https://github.com/bztes)! - Photos app shows the new pinned-album photos at the top.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Keep long song titles from scrolling the music queue sideways.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Share one tile, switch and search field style across all views.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Back goes home and apps reopen as they were; full-screen photos, slideshow and dialogs close on back.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Photo slideshows wait until the next photo has loaded before fading to it.
+
+- [`358daa8`](https://github.com/bztes/vibes-tavla/commit/358daa80de09dd1cef92d6109b32754d384d9a7f) Thanks [@bztes](https://github.com/bztes)! - Tap anywhere on a notification to run its action.
+
+- [`b76be85`](https://github.com/bztes/vibes-tavla/commit/b76be852b55b81e1ad3ea77481b21d59a7242923) Thanks [@bztes](https://github.com/bztes)! - Notifications can show a picture; Immich ones show the newest photo.
+
+- [`782da79`](https://github.com/bztes/vibes-tavla/commit/782da79ed51e61ec51f6aca7419cde6eaea569c1) Thanks [@bztes](https://github.com/bztes)! - Touch and polish pass: bigger tap areas, labelled dock icons, bundled Inter font.
+
+- [`891b1ce`](https://github.com/bztes/vibes-tavla/commit/891b1cede2cce245f06c7ad96589c6de96b13f0f) Thanks [@bztes](https://github.com/bztes)! - Weather forecast days now show an hourly weather strip.
+
 ## 0.3.0
 
 ### Minor Changes
