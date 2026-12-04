@@ -1,7 +1,7 @@
 /**
  * Media of an integration (songs and covers of Subsonic, thumbnails and videos of Immich).
- * The dashboard adds the credentials, so they never reach the browser. What each type serves
- * is its `media` (see `#lib/server/integrations/types`).
+ * The dashboard adds the credentials, so they never reach the browser. What each provider
+ * serves is its `media` (see `#lib/server/integrations/types`).
  */
 import { error } from '@sveltejs/kit';
 import { loadIntegration, serverOf } from '#lib/server/integrations/index.js';
@@ -21,7 +21,7 @@ const PASS_ON = [
 export const GET: RequestHandler = async ({ params, request, url }) => {
 	const row = await loadIntegration(params.integration);
 	const target =
-		serverOf(row.type)?.media?.(row.config, params.kind, params.item, url) ??
+		serverOf(row.provider)?.media?.(row.config, params.kind, params.item, url) ??
 		error(404, 'Not found');
 
 	const range = request.headers.get('range');

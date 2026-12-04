@@ -1,6 +1,6 @@
-/** Talks to the REST API of an espmatter hub (matter-controller feature). */
-import type { HubAction, HubState, Node, Scene } from '#lib/integrations/espmatter-hub/matter.js';
-import { CLUSTER } from '#lib/integrations/espmatter-hub/matter.js';
+/** Talks to the REST API of a Vibes Materia hub (matter-controller feature). */
+import type { HubAction, HubState, Node, Scene } from '#lib/integrations/vibes-materia/matter.js';
+import { CLUSTER } from '#lib/integrations/vibes-materia/matter.js';
 import { ServiceError, baseUrl, fetchService } from './http';
 import type { ServerIntegration } from './types';
 
@@ -123,7 +123,7 @@ const invoke = (cluster: number, command: number, data?: Record<string, number>)
 	...(data ? { data } : {})
 });
 
-/** Command and attribute IDs from the Matter spec (as in vibes-espmatter's `#sdk/matter`). */
+/** Command and attribute IDs from the Matter spec (as in vibes-materia's `#sdk/matter`). */
 export function toMatter(a: HubAction): MatterOp {
 	switch (a.do) {
 		case 'off':

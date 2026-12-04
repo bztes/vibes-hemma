@@ -6,7 +6,7 @@
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
-	const Tile = $derived(partsOf(integration.type)?.Tile);
+	const Tile = $derived(partsOf(integration.provider)?.Tile);
 </script>
 
 {#if Tile}

@@ -1,8 +1,8 @@
-<!-- An espmatter hub: scenes, rooms (the hub's tags) and a card per device. -->
+<!-- A Vibes Materia hub: scenes, rooms (the hub's tags) and a card per device. -->
 <script lang="ts">
 	import { poll } from '../poll.svelte.js';
 	import { CloudOff, House, RotateCw, Sparkles } from '@lucide/svelte';
-	import { activateScene, getHubState, hubAct } from '#lib/remote/espmatter-hub.remote.js';
+	import { activateScene, getHubState, hubAct } from '#lib/remote/vibes-materia.remote.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import Segmented from '#lib/components/ui/Segmented.svelte';

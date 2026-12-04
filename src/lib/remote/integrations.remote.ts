@@ -10,9 +10,9 @@ import { service } from '#lib/server/integrations/http.js';
 import { ICON_KEYS } from '#lib/icons.js';
 import {
 	integrationType,
-	INTEGRATION_KINDS,
+	INTEGRATION_PROVIDERS,
 	type IntegrationInfo,
-	type IntegrationKind
+	type IntegrationProvider
 } from '#lib/integrations/types.js';
 
 /** All integrations in dock order. Public: every tablet needs them; no settings in here. */
@@ -21,20 +21,20 @@ export const listIntegrations = query(async (): Promise<IntegrationInfo[]> =>
 		await db
 			.select({
 				id: integration.id,
-				type: integration.type,
+				provider: integration.provider,
 				name: integration.name,
 				icon: integration.icon
 			})
 			.from(integration)
 			.orderBy(asc(integration.sort), asc(integration.createdAt))
-	).map((r) => ({ ...r, type: r.type as IntegrationKind }))
+	).map((r) => ({ ...r, provider: r.provider as IntegrationProvider }))
 );
 
 /** Settings of one integration for the editor; secrets are left out. */
 export const getIntegrationConfig = query(v.string(), async (id) => {
 	requireAdmin();
 	const row = await loadIntegration(id);
-	const fields = integrationType(row.type)?.fields ?? [];
+	const fields = integrationType(row.provider)?.fields ?? [];
 	const config: Record<string, string> = {};
 	for (const f of fields) if (!f.secret) config[f.key] = row.config[f.key] ?? '';
 	return {
@@ -45,7 +45,7 @@ export const getIntegrationConfig = query(v.string(), async (id) => {
 
 const input = v.object({
 	id: v.optional(v.string()),
-	type: v.picklist(INTEGRATION_KINDS),
+	provider: v.picklist(INTEGRATION_PROVIDERS),
 	name: v.pipe(
 		v.string(),
 		v.trim(),
@@ -56,14 +56,14 @@ const input = v.object({
 	config: v.record(v.string(), v.pipe(v.string(), v.trim(), v.maxLength(500)))
 });
 
-/** Validates the fields of the type; empty secrets keep the stored ones. */
+/** Validates the fields of the provider; empty secrets keep the stored ones. */
 function resolveConfig(
-	type: IntegrationKind,
+	provider: IntegrationProvider,
 	given: Record<string, string>,
 	stored: Record<string, string> = {}
 ) {
 	const config: Record<string, string> = {};
-	for (const f of integrationType(type)?.fields ?? []) {
+	for (const f of integrationType(provider)?.fields ?? []) {
 		let value = given[f.key] ?? '';
 		if (f.secret && !value) value = stored[f.key] ?? '';
 		if (!value && !f.optional) error(400, `${f.label} is missing`);
@@ -80,20 +80,21 @@ function resolveConfig(
 }
 
 /** Tries the connection without saving. */
-export const testIntegration = command(input, async ({ id, type, config }) => {
+export const testIntegration = command(input, async ({ id, provider, config }) => {
 	requireAdmin();
 	const stored = id ? (await loadIntegration(id)).config : undefined;
-	const resolved = resolveConfig(type, config, stored);
-	return service(() => testConnection(type, resolved));
+	const resolved = resolveConfig(provider, config, stored);
+	return service(() => testConnection(provider, resolved));
 });
 
 /** Adds an integration (no id) or updates one. The connection is tested first. */
-export const saveIntegration = command(input, async ({ id, type, name, icon, config }) => {
+export const saveIntegration = command(input, async ({ id, provider, name, icon, config }) => {
 	requireAdmin();
 	const stored = id ? await loadIntegration(id) : undefined;
-	if (stored && stored.type !== type) error(400, 'The type of an integration cannot change');
-	const resolved = resolveConfig(type, config, stored?.config);
-	await service(() => testConnection(type, resolved));
+	if (stored && stored.provider !== provider)
+		error(400, 'The provider of an integration cannot change');
+	const resolved = resolveConfig(provider, config, stored?.config);
+	await service(() => testConnection(provider, resolved));
 	if (stored) {
 		await db
 			.update(integration)
@@ -103,7 +104,7 @@ export const saveIntegration = command(input, async ({ id, type, name, icon, con
 		const [row] = await db.select({ last: max(integration.sort) }).from(integration);
 		await db
 			.insert(integration)
-			.values({ type, name, icon, config: resolved, sort: (row?.last ?? -1) + 1 });
+			.values({ provider, name, icon, config: resolved, sort: (row?.last ?? -1) + 1 });
 	}
 	void listIntegrations().refresh();
 	if (id) void getIntegrationConfig(id).refresh();

@@ -1,6 +1,6 @@
 # Tavla
 
-A small, vibe-coded home dashboard for a wall tablet or a browser: weather, photos from Immich, music from a Subsonic server and devices from an ESP Matter hub, talking to their APIs directly.
+A small, vibe-coded home dashboard for a wall tablet or a browser: weather, photos from Immich, music from a Subsonic server and devices from a Vibes Materia hub, talking to their APIs directly.
 
 - **Login**: the first account is created on the setup page, settings are locked behind a PIN.
 - **Integrations**: configured in the settings, their data is stored in the SQLite database.

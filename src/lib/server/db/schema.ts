@@ -10,20 +10,20 @@ const createdAt = () =>
 		.notNull()
 		.$defaultFn(() => new Date());
 
-/** A connected service (espmatter hub, Subsonic server …) shown as a view in the dock. */
+/** A connected service (Vibes Materia hub, Subsonic server …) shown as a view in the dock. */
 export const integration = sqliteTable('integration', {
 	id: id(),
 	/** key of `INTEGRATIONS` in `#lib/integrations/types.ts` */
-	type: text('type').notNull(),
+	provider: text('provider').notNull(),
 	name: text('name').notNull(),
 	/** key of an icon in `#lib/icons.ts` */
 	icon: text('icon').notNull().default('globe'),
 	/** position in the dock, ascending */
 	sort: integer('sort').notNull().default(0),
-	/** connection settings of the type, secrets included: never sent to the browser */
+	/** connection settings of the provider, secrets included: never sent to the browser */
 	config: text('config', { mode: 'json' }).$type<Record<string, string>>().notNull(),
 	/**
-	 * Whatever the type keeps between requests (pinned albums …), shape up to the type: see
+	 * Whatever the provider keeps between requests (pinned albums …), shape up to it: see
 	 * `#lib/server/integrations/state.ts`. Never sent to the browser as is.
 	 */
 	state: text('state', { mode: 'json' }).$type<Record<string, unknown>>().notNull().default({}),

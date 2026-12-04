@@ -4,7 +4,7 @@
 
 ```
 browser ──▶ pages + remote functions (src/lib/remote) ──▶ src/lib/server/integrations ──▶ Immich, Subsonic,
-   │                                                              │                       ESP Matter hub,
+   │                                                              │                       Vibes Materia,
    └──▶ /media/[integration]/… (songs, covers, photos) ───────────┘                       weather API
                                                                   │
                                          SQLite (app.db): users, settings, integrations (config + state)

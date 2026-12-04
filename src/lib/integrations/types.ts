@@ -1,6 +1,6 @@
 /**
- * The kinds of services the dashboard talks to. Client-safe: only labels and the fields of the
- * connection form. Server code is in `#lib/server/integrations`, views in `./<type>/`.
+ * The providers the dashboard talks to. Client-safe: only labels and the fields of the
+ * connection form. Server code is in `#lib/server/integrations`, views in `./<provider>/`.
  */
 import type { IconKey } from '#lib/icons.js';
 
@@ -27,8 +27,8 @@ export interface IntegrationType {
 }
 
 export const INTEGRATIONS = {
-	'espmatter-hub': {
-		label: 'ESPMatter Hub',
+	'vibes-materia': {
+		label: 'Vibes Materia',
 		description: 'Lights, plugs, climate, blinds, sensors and scenes of a Matter hub.',
 		icon: 'house',
 		fields: [
@@ -50,7 +50,7 @@ export const INTEGRATIONS = {
 				key: 'secret',
 				label: 'Password or device API token',
 				secret: true,
-				hint: 'The password of the account above, or – without an account – the device API token from espmatter studio (full admin access).'
+				hint: 'The password of the account above, or – without an account – the device API token from Vibes Materia studio (full admin access).'
 			}
 		]
 	},
@@ -120,20 +120,20 @@ export const INTEGRATIONS = {
 	}
 } as const satisfies Record<string, IntegrationType>;
 
-export type IntegrationKind = keyof typeof INTEGRATIONS;
+export type IntegrationProvider = keyof typeof INTEGRATIONS;
 
-export const INTEGRATION_KINDS = Object.keys(INTEGRATIONS) as [
-	IntegrationKind,
-	...IntegrationKind[]
+export const INTEGRATION_PROVIDERS = Object.keys(INTEGRATIONS) as [
+	IntegrationProvider,
+	...IntegrationProvider[]
 ];
 
-export const integrationType = (kind: string): IntegrationType | undefined =>
-	(INTEGRATIONS as Record<string, IntegrationType>)[kind];
+export const integrationType = (provider: string): IntegrationType | undefined =>
+	(INTEGRATIONS as Record<string, IntegrationType>)[provider];
 
 /** What every tablet gets to know about an integration. */
 export interface IntegrationInfo {
 	id: string;
-	type: IntegrationKind;
+	provider: IntegrationProvider;
 	name: string;
 	icon: string;
 }

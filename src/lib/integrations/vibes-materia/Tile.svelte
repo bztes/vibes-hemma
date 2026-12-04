@@ -1,7 +1,7 @@
 <!-- Home screen: how many devices are on, and the active scene. -->
 <script lang="ts">
 	import { poll } from '../poll.svelte.js';
-	import { getHubState } from '#lib/remote/espmatter-hub.remote.js';
+	import { getHubState } from '#lib/remote/vibes-materia.remote.js';
 	import type { IntegrationInfo } from '../types';
 	import HomeTile from '#lib/components/dash/HomeTile.svelte';
 

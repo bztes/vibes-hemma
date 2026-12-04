@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toMatter } from '#lib/server/integrations/espmatter-hub.js';
+import { toMatter } from '#lib/server/integrations/vibes-materia.js';
 import { controlGroups, summary, tileReadings, tilesOf, type Node } from './matter';
 
 const lamp: Node = {

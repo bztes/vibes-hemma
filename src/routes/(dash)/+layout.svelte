@@ -110,8 +110,8 @@
 	{@render children()}
 </div>
 
-{#each SERVICES as { kind, Services } (kind)}
-	<Services integrations={integrations.filter((i) => i.type === kind)} />
+{#each SERVICES as { provider, Services } (provider)}
+	<Services integrations={integrations.filter((i) => i.provider === provider)} />
 {/each}
 
 <Ambient {integrations} />

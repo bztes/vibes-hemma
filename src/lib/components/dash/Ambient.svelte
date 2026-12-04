@@ -18,12 +18,12 @@
 
 	const photos = $derived(
 		integrations.flatMap(
-			(integration) => partsOf(integration.type)?.ambientPhotos?.(integration) ?? []
+			(integration) => partsOf(integration.provider)?.ambientPhotos?.(integration) ?? []
 		)
 	);
 	const glances = $derived(
 		integrations.flatMap((integration) => {
-			const Glance = partsOf(integration.type)?.Glance;
+			const Glance = partsOf(integration.provider)?.Glance;
 			return Glance ? [{ integration, Glance }] : [];
 		})
 	);

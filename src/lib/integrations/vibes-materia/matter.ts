@@ -1,6 +1,6 @@
 /**
- * What an espmatter hub reports (`GET /api/v1/controller/nodes`, `/scenes`) and how the dashboard
- * describes it. Client-safe; mirrors `plugins/features/matter-controller/ui` of vibes-espmatter.
+ * What a Vibes Materia hub reports (`GET /api/v1/controller/nodes`, `/scenes`) and how the dashboard
+ * describes it. Client-safe; mirrors `plugins/features/matter-controller/ui` of vibes-materia.
  */
 
 export const CLUSTER = {

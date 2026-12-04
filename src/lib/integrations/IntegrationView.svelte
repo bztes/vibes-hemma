@@ -10,7 +10,7 @@
 
 	setShown(() => shown);
 
-	const View = $derived(partsOf(integration.type)?.View);
+	const View = $derived(partsOf(integration.provider)?.View);
 </script>
 
 <div class="absolute inset-0 overflow-hidden">
@@ -18,7 +18,7 @@
 		<View {integration} />
 	{:else}
 		<div class="grid size-full place-items-center">
-			<EmptyState icon={CloudOff} title="Unknown integration" description={integration.type} />
+			<EmptyState icon={CloudOff} title="Unknown integration" description={integration.provider} />
 		</div>
 	{/if}
 </div>

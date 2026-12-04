@@ -20,10 +20,10 @@
 	import { ICONS, ICON_KEYS, iconFor, type IconKey } from '#lib/icons.js';
 	import {
 		INTEGRATIONS,
-		INTEGRATION_KINDS,
+		INTEGRATION_PROVIDERS,
 		type ConfigField,
 		type IntegrationInfo,
-		type IntegrationKind
+		type IntegrationProvider
 	} from '#lib/integrations/types.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
@@ -39,7 +39,7 @@
 
 	interface Draft {
 		id?: string;
-		type: IntegrationKind;
+		provider: IntegrationProvider;
 		name: string;
 		icon: IconKey;
 		config: Record<string, string>;
@@ -52,7 +52,7 @@
 	let busy = $state<'test' | 'save' | null>(null);
 	let status = $state<{ ok: boolean; text: string } | null>(null);
 
-	const fields = $derived<readonly ConfigField[]>(draft ? INTEGRATIONS[draft.type].fields : []);
+	const fields = $derived<readonly ConfigField[]>(draft ? INTEGRATIONS[draft.provider].fields : []);
 
 	function add() {
 		draft = null;
@@ -60,10 +60,10 @@
 		open = true;
 	}
 
-	function pick(type: IntegrationKind) {
-		const t = INTEGRATIONS[type];
+	function pick(provider: IntegrationProvider) {
+		const t = INTEGRATIONS[provider];
 		draft = {
-			type,
+			provider,
 			name: t.label.replace(/ \(.*\)$/, ''),
 			icon: t.icon,
 			config: Object.fromEntries(
@@ -79,7 +79,7 @@
 			const { config, secretsSet } = await getIntegrationConfig(i.id);
 			draft = {
 				id: i.id,
-				type: i.type,
+				provider: i.provider,
 				name: i.name,
 				icon: i.icon as IconKey,
 				config: { ...config },
@@ -93,7 +93,7 @@
 
 	const payload = (d: Draft) => ({
 		id: d.id,
-		type: d.type,
+		provider: d.provider,
 		name: d.name,
 		icon: d.icon,
 		config: { ...d.config }
@@ -168,7 +168,9 @@
 					</span>
 					<div class="min-w-0 flex-1">
 						<p class="truncate font-medium">{i.name}</p>
-						<p class="truncate text-xs text-muted">{INTEGRATIONS[i.type]?.label ?? i.type}</p>
+						<p class="truncate text-xs text-muted">
+							{INTEGRATIONS[i.provider]?.label ?? i.provider}
+						</p>
 					</div>
 					<div class="flex shrink-0 items-center gap-0.5">
 						<Button
@@ -222,19 +224,19 @@
 	title={draft?.id
 		? `Edit ${draft.name}`
 		: draft
-			? `Connect ${INTEGRATIONS[draft.type].label}`
+			? `Connect ${INTEGRATIONS[draft.provider].label}`
 			: 'Add integration'}
 	description={draft ? undefined : 'What do you want to connect?'}
 	size="md"
 >
 	{#if !draft}
 		<div class="grid gap-2">
-			{#each INTEGRATION_KINDS as kind (kind)}
-				{@const t = INTEGRATIONS[kind]}
+			{#each INTEGRATION_PROVIDERS as provider (provider)}
+				{@const t = INTEGRATIONS[provider]}
 				{@const Icon = iconFor(t.icon)}
 				<button
 					class="flex items-center gap-3 rounded-2xl border border-line p-3 text-left transition-colors hover:border-muted hover:bg-raised"
-					onclick={() => pick(kind)}
+					onclick={() => pick(provider)}
 				>
 					<span
 						class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary"
