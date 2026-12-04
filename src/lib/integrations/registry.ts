@@ -12,9 +12,9 @@ import MusicGlance from './subsonic/Glance.svelte';
 import PlayerAudio from './subsonic/PlayerAudio.svelte';
 import PhotosView from './immich/PhotosView.svelte';
 import PhotosTile from './immich/Tile.svelte';
-import PhotosAmbient from './immich/Ambient.svelte';
 import PhotosGlance from './immich/Glance.svelte';
 import ImmichServices from './immich/Services.svelte';
+import { ambientPhotos } from './immich/ambient';
 import WeatherView from './weather/WeatherView.svelte';
 import WeatherTile from './weather/Tile.svelte';
 import WeatherGlance from './weather/Glance.svelte';
@@ -24,8 +24,11 @@ export interface IntegrationParts {
 	View: Component<{ integration: IntegrationInfo }>;
 	/** the tile on the home screen (a <HomeTile> with a live glance); without one, icon and name */
 	Tile?: Component<{ integration: IntegrationInfo }>;
-	/** the ambient screen's background, e.g. photos; the first integration that has one gets it */
-	Ambient?: Component<{ integration: IntegrationInfo }>;
+	/**
+	 * image addresses for the ambient screen's slideshow, in the order to show them; the photos of
+	 * all integrations that have some play one after another. Called in a reactive context.
+	 */
+	ambientPhotos?: (integration: IntegrationInfo) => string[];
 	/**
 	 * a small glance on the ambient screen, white on the background, in an <AmbientTap>; nothing
 	 * while nothing is up
@@ -41,7 +44,7 @@ export const PARTS = {
 	immich: {
 		View: PhotosView,
 		Tile: PhotosTile,
-		Ambient: PhotosAmbient,
+		ambientPhotos,
 		Glance: PhotosGlance,
 		Services: ImmichServices
 	},

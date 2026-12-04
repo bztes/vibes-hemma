@@ -7,20 +7,22 @@
 	import type { IntegrationInfo } from '../types';
 	import HomeTile from '#lib/components/dash/HomeTile.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
+	import Slideshow from '#lib/components/dash/Slideshow.svelte';
 	import { unseenPhotos } from './types';
-	import Ambient from './Ambient.svelte';
+	import { ambientPhotos } from './ambient';
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
 	const frame = $derived(getFrame(integration.id).current);
 	const fresh = $derived(frame ? unseenPhotos(frame).length : 0);
 	const albums = $derived(frame?.pins.map((p) => p.name).join(', ') ?? '');
+	const photos = $derived(ambientPhotos(integration));
 </script>
 
 {#if frame?.photos.length}
 	<HomeTile {integration}>
 		{#snippet background()}
-			<Ambient {integration} seconds={15} />
+			<Slideshow {photos} seconds={15} class="absolute inset-0" />
 		{/snippet}
 		{#snippet badge()}
 			{#if fresh}

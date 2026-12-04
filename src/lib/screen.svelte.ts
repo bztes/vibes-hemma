@@ -28,7 +28,7 @@ class ScreenState {
 	#fade: ReturnType<typeof setTimeout> | undefined;
 	#lock: WakeLockSentinel | undefined;
 	#listening = false;
-	/** how many things (e.g. a playing picture frame) keep the screen on right now */
+	/** how many things (e.g. a playing slideshow) keep the screen on right now */
 	#holds = 0;
 
 	/** Sets the timeout and starts the wait anew; 0 keeps the screen on. */
@@ -41,7 +41,7 @@ class ScreenState {
 
 	/**
 	 * Keeps the screen on, whatever the timeout, until the returned function is called; e.g. while
-	 * the picture frame plays. Fits an `$effect`: `$effect(() => screen.hold())`.
+	 * a slideshow plays. Fits an `$effect`: `$effect(() => screen.hold())`.
 	 */
 	hold() {
 		this.#holds++;

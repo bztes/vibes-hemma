@@ -1,6 +1,6 @@
 /**
  * Layers: what opens on top of a page without being a page of its own: an album in an app, a
- * photo full screen, the slideshow, a dialog. Each layer is a history entry (SvelteKit shallow
+ * photo full screen, a dialog. Each layer is a history entry (SvelteKit shallow
  * routing), so back closes the top one, like it leaves a page. The on-screen back and close
  * buttons go back through the history too, so both ways agree.
  *

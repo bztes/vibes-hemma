@@ -58,12 +58,6 @@ export interface Pin {
 	name: string;
 }
 
-/** What a <Slideshow> hands out for buttons outside of it. */
-export interface SlideshowControls {
-	next(): void;
-	previous(): void;
-}
-
 /** Thumbnails and videos go through the dashboard, which adds the API key. */
 export const photoUrl = (
 	integration: string,
@@ -79,9 +73,6 @@ export const isFresh = (p: FramePhoto, now = Date.now()) => p.news && now - p.se
 /** The new photos (see `isFresh`), newest first. */
 export const freshPhotos = (photos: FramePhoto[]) =>
 	photos.filter((p) => isFresh(p)).sort((a, b) => b.seenAt - a.seenAt);
-
-/** The ids of the new photos, newest first: a <Slideshow> shows them before the rest. */
-export const freshIds = (photos: FramePhoto[]) => freshPhotos(photos).map((p) => p.id);
 
 /** The new photos of the pinned albums for the viewer, the album of the newest first. */
 export function freshAlbums(frame: Frame) {

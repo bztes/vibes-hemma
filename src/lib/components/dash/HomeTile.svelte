@@ -30,7 +30,7 @@
 	class={tile({ tone: background ? 'media' : 'surface', class: 'aspect-square' })}
 >
 	{#if background}
-		<!-- clip-path: animated layers (the slideshow's fades, its blur) escape the rounded overflow clip -->
+		<!-- clip-path: animated layers (the slideshow's fades) escape the rounded overflow clip -->
 		<span class="absolute inset-0 [clip-path:inset(0_round_var(--radius-2xl))]">
 			{@render background()}
 		</span>

@@ -1,6 +1,6 @@
 <!--
-	The ambient screen, over everything but the picture frame and the black screen: a background
-	from the first integration that offers one (the pinned photos of Immich), the clock, and the
+	The ambient screen, over everything but the black screen: a slideshow of the photos the
+	integrations offer (the pinned albums of Immich), the clock, and the
 	glances of the integrations. A tap on a glance does what it says (see <AmbientTap>); a tap
 	elsewhere or a key closes it, onto the home screen (the layout puts it behind the ambient screen
 	a few seconds after it opened).
@@ -12,13 +12,14 @@
 	import { screen } from '#lib/screen.svelte.js';
 	import { partsOf } from '#lib/integrations/registry.js';
 	import type { IntegrationInfo } from '#lib/integrations/types.js';
+	import Slideshow from './Slideshow.svelte';
 
 	let { integrations }: { integrations: IntegrationInfo[] } = $props();
 
-	const background = $derived(
-		integrations
-			.map((integration) => ({ integration, Ambient: partsOf(integration.type)?.Ambient }))
-			.find((b) => b.Ambient)
+	const photos = $derived(
+		integrations.flatMap(
+			(integration) => partsOf(integration.type)?.ambientPhotos?.(integration) ?? []
+		)
 	);
 	const glances = $derived(
 		integrations.flatMap((integration) => {
@@ -40,11 +41,8 @@
 		class="fixed inset-0 z-[44] bg-black text-white select-none"
 		transition:fade={{ duration: 600 }}
 	>
-		{#if background?.Ambient}
-			<svelte:boundary>
-				<background.Ambient integration={background.integration} />
-				{#snippet failed()}{/snippet}
-			</svelte:boundary>
+		{#if photos.length}
+			<Slideshow {photos} class="absolute inset-0" />
 		{/if}
 
 		<button

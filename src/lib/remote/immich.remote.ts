@@ -41,7 +41,7 @@ export const searchPhotos = query(
 			: service(async () => (await immichOf(p.integration)).search(p.query, p.page, PAGE_SIZE))
 );
 
-/** Every photo and video of an album, newest first; for the viewer and an album's slideshow. */
+/** Every photo and video of an album, newest first; for the photo viewer. */
 export const getAlbumAssets = query(v.object({ integration: id, album: id }), async (p) =>
 	service(async () => (await immichOf(p.integration)).allAssets(p.album))
 );
