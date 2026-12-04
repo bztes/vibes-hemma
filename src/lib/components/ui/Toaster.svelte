@@ -48,20 +48,18 @@
 			animate:flip={{ duration: 200 }}
 			in:fly={{ y: -12, duration: 200 }}
 			out:fly={{ y: -12, duration: 150 }}
-			class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-xl backdrop-blur"
+			class="pointer-events-auto relative flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-xl backdrop-blur"
 		>
+			{#if t.action}
+				<!-- Covers the whole card so a tap anywhere runs the action. -->
+				<button
+					class="absolute inset-0 rounded-2xl"
+					aria-label={t.action.label}
+					onclick={() => run(t)}
+				></button>
+			{/if}
 			{#if t.image}
-				{#if t.action}
-					<button
-						class="shrink-0 overflow-hidden rounded-xl"
-						aria-label={t.action.label}
-						onclick={() => run(t)}
-					>
-						<img src={t.image} alt="" class="size-14 object-cover" />
-					</button>
-				{:else}
-					<img src={t.image} alt="" class="size-14 shrink-0 rounded-xl object-cover" />
-				{/if}
+				<img src={t.image} alt="" class="size-14 shrink-0 rounded-xl object-cover" />
 			{:else}
 				<Icon class={['mt-0.5 size-4 shrink-0', colors[t.tone]]} />
 			{/if}
@@ -78,15 +76,12 @@
 				{/if}
 			</div>
 			{#if t.action}
-				<button
-					class="-my-1 shrink-0 rounded-xl px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-raised"
-					onclick={() => run(t)}
-				>
+				<span class="-my-1 shrink-0 px-2.5 py-1.5 text-sm font-medium text-primary" aria-hidden="true">
 					{t.action.label}
-				</button>
+				</span>
 			{/if}
 			<button
-				class="rounded-full p-0.5 text-muted hover:text-fg"
+				class="relative rounded-full p-0.5 text-muted hover:text-fg"
 				onclick={() => dismiss(t.id)}
 				aria-label="Dismiss"
 			>
