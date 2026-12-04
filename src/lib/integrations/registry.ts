@@ -13,6 +13,7 @@ import PlayerAudio from './subsonic/PlayerAudio.svelte';
 import PhotosView from './immich/PhotosView.svelte';
 import PhotosTile from './immich/Tile.svelte';
 import PhotosAmbient from './immich/Ambient.svelte';
+import PhotosGlance from './immich/Glance.svelte';
 import ImmichServices from './immich/Services.svelte';
 import WeatherView from './weather/WeatherView.svelte';
 import WeatherTile from './weather/Tile.svelte';
@@ -25,7 +26,10 @@ export interface IntegrationParts {
 	Tile?: Component<{ integration: IntegrationInfo }>;
 	/** the ambient screen's background, e.g. photos; the first integration that has one gets it */
 	Ambient?: Component<{ integration: IntegrationInfo }>;
-	/** a small glance on the ambient screen, white on the background; nothing while nothing is up */
+	/**
+	 * a small glance on the ambient screen, white on the background, in an <AmbientTap>; nothing
+	 * while nothing is up
+	 */
 	Glance?: Component<{ integration: IntegrationInfo }>;
 	/** always mounted in the dashboard layout, with all integrations of the type */
 	Services?: Component<{ integrations: IntegrationInfo[] }>;
@@ -34,7 +38,13 @@ export interface IntegrationParts {
 export const PARTS = {
 	'espmatter-hub': { View: HubView, Tile: HubTile },
 	subsonic: { View: MusicView, Tile: MusicTile, Glance: MusicGlance, Services: PlayerAudio },
-	immich: { View: PhotosView, Tile: PhotosTile, Ambient: PhotosAmbient, Services: ImmichServices },
+	immich: {
+		View: PhotosView,
+		Tile: PhotosTile,
+		Ambient: PhotosAmbient,
+		Glance: PhotosGlance,
+		Services: ImmichServices
+	},
 	weather: { View: WeatherView, Tile: WeatherTile, Glance: WeatherGlance }
 } satisfies Record<IntegrationKind, IntegrationParts>;
 

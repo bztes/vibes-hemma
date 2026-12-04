@@ -3,7 +3,7 @@
  * before and records the new ones, so the tablets can tell people about them. All of it lives
  * in the integration's state (see `./state`).
  */
-import type { FramePhoto, Pin } from '#lib/integrations/immich/types.js';
+import type { Frame, Pin } from '#lib/integrations/immich/types.js';
 import { ServiceError } from './http';
 import type { Immich } from './immich';
 import { immichOf } from './index';
@@ -28,6 +28,8 @@ interface PinnedAlbum extends Pin {
 interface ImmichState {
 	/** in the order they were pinned */
 	pins: PinnedAlbum[];
+	/** ms; when the new photos were last looked at, on any tablet */
+	seenAt: number;
 }
 
 /** Tablets ask every minute; the albums are looked at no more often than this. */
@@ -40,11 +42,11 @@ const pinsIn = async (integrationId: string) =>
 	(await readState<ImmichState>(integrationId)).pins ?? [];
 
 /** The pinned albums of an integration and their photos (no videos). */
-export async function frameOf(
-	integrationId: string
-): Promise<{ pins: Pin[]; photos: FramePhoto[] }> {
-	const pinned = await pinsIn(integrationId);
+export async function frameOf(integrationId: string): Promise<Frame> {
+	const state = await readState<ImmichState>(integrationId);
+	const pinned = state.pins ?? [];
 	return {
+		seenAt: state.seenAt ?? 0,
 		pins: pinned.map(({ id, album, name }) => ({ id, album, name })),
 		photos: pinned.flatMap((p) =>
 			p.assets
@@ -69,6 +71,13 @@ export async function pin(integrationId: string, albumId: string) {
 		});
 	});
 	await sync(integrationId, true);
+}
+
+/** The new photos were looked at: they no longer count as unseen anywhere. */
+export async function markSeen(integrationId: string) {
+	await updateState<ImmichState>(integrationId, (s) => {
+		s.seenAt = Date.now();
+	});
 }
 
 export async function unpin(integrationId: string, albumId: string) {
@@ -143,13 +152,18 @@ export interface AlbumNews {
 	assets: string[];
 }
 
-/** What was added to the pinned albums after `since` (ms); without it only the cursor. */
+/**
+ * What was added to the pinned albums after `since` (ms); without it only the cursor. With
+ * `seenAt`, when the new photos were last looked at.
+ */
 export async function newsSince(integrationId: string, since?: number) {
-	const pins = await pinsIn(integrationId);
+	const state = await readState<ImmichState>(integrationId);
+	const pins = state.pins ?? [];
+	const seenAt = state.seenAt ?? 0;
 	if (since === undefined) {
 		let cursor = 0;
 		for (const p of pins) for (const a of p.assets) cursor = Math.max(cursor, a.seenAt);
-		return { cursor, news: [] as AlbumNews[] };
+		return { cursor, seenAt, news: [] as AlbumNews[] };
 	}
 
 	let cursor = since;
@@ -172,5 +186,5 @@ export async function newsSince(integrationId: string, since?: number) {
 		}
 		if (n.photos || n.videos) news.push(n);
 	}
-	return { cursor, news };
+	return { cursor, seenAt, news };
 }

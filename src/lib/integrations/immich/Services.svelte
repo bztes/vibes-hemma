@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { IntegrationInfo } from '../types';
 	import { viewer } from './viewer.svelte';
-	import AlbumViewer from './AlbumViewer.svelte';
+	import PhotoViewer from './PhotoViewer.svelte';
 	import FullscreenBoundary from './FullscreenBoundary.svelte';
 	import Watcher from './Watcher.svelte';
 
@@ -26,7 +26,7 @@
 {#if viewer.current}
 	{#key viewer.current}
 		<FullscreenBoundary onclose={() => viewer.close()}>
-			<AlbumViewer request={viewer.current} />
+			<PhotoViewer request={viewer.current} />
 		</FullscreenBoundary>
 	{/key}
 {/if}

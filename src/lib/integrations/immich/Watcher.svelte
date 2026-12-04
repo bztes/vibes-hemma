@@ -9,7 +9,7 @@
 	import { notifier } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
 	import { viewer } from './viewer.svelte';
-	import { photoUrl } from './types';
+	import { count, photoUrl } from './types';
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
@@ -36,14 +36,16 @@
 	}
 
 	let cursor: number | undefined;
-
-	const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+	/** when the new photos were last looked at, as the last check saw it */
+	let seenAt: number | undefined;
 
 	async function check() {
 		if (document.visibilityState !== 'visible') return;
 		try {
-			const r = await checkPinned({ integration: integration.id, since: cursor ?? readCursor() });
+			const since = cursor ?? readCursor();
+			const r = await checkPinned({ integration: integration.id, since, seenAt });
 			cursor = r.cursor;
+			seenAt = r.seenAt;
 			writeCursor(r.cursor);
 			for (const n of r.news) {
 				const what = [
@@ -62,9 +64,8 @@
 								run: () =>
 									viewer.show({
 										integration,
-										album: n.albumId,
-										albumName: n.album,
-										start: n.assets
+										albums: [{ album: n.albumId, name: n.album }],
+										at: n.assets
 									})
 							}
 						: undefined

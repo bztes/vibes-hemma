@@ -1,13 +1,12 @@
 <!--
 	The ambient screen, over everything but the picture frame and the black screen: a background
 	from the first integration that offers one (the pinned photos of Immich), the clock, and the
-	glances of the integrations. A tap on a glance opens its integration; a tap elsewhere or a key
-	closes it, onto the home screen (the layout puts it behind the ambient screen a few seconds
-	after it opened).
+	glances of the integrations. A tap on a glance does what it says (see <AmbientTap>); a tap
+	elsewhere or a key closes it, onto the home screen (the layout puts it behind the ambient screen
+	a few seconds after it opened).
 -->
 <script lang="ts">
 	import { fade } from 'svelte/transition';
-	import { resolve } from '$app/paths';
 	import { clock } from '#lib/clock.svelte.js';
 	import { ambient } from '#lib/ambient.svelte.js';
 	import { screen } from '#lib/screen.svelte.js';
@@ -63,14 +62,7 @@
 			</div>
 			<div class="flex shrink-0 flex-col items-end gap-4 drop-shadow-lg">
 				{#each glances as { integration, Glance } (integration.id)}
-					<!-- empty:hidden: no link while the glance shows nothing -->
-					<a
-						href={resolve('/(dash)/app/[id]', { id: integration.id })}
-						class="pointer-events-auto -m-3 cursor-none rounded-2xl p-3 transition-colors empty:hidden active:bg-white/10"
-						onclick={() => ambient.close()}
-					>
-						<svelte:boundary><Glance {integration} />{#snippet failed()}{/snippet}</svelte:boundary>
-					</a>
+					<svelte:boundary><Glance {integration} />{#snippet failed()}{/snippet}</svelte:boundary>
 				{/each}
 			</div>
 		</div>

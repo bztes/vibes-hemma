@@ -1,21 +1,23 @@
-<!-- Home screen: the pinned albums as a small slideshow. Just the tile while no album is pinned. -->
+<!--
+	Home screen: the pinned albums as a small slideshow, and how many new photos were not looked at
+	yet. Just the tile while no album is pinned.
+-->
 <script lang="ts">
 	import { getFrame } from '#lib/remote/immich.remote.js';
 	import type { IntegrationInfo } from '../types';
 	import HomeTile from '#lib/components/dash/HomeTile.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
-	import { isFresh } from './types';
+	import { unseenPhotos } from './types';
 	import Ambient from './Ambient.svelte';
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
-	const data = $derived(getFrame(integration.id));
-	const photos = $derived(data.current?.photos ?? []);
-	const fresh = $derived(photos.filter((p) => isFresh(p)).length);
-	const albums = $derived(data.current?.pins.map((p) => p.name).join(', ') ?? '');
+	const frame = $derived(getFrame(integration.id).current);
+	const fresh = $derived(frame ? unseenPhotos(frame).length : 0);
+	const albums = $derived(frame?.pins.map((p) => p.name).join(', ') ?? '');
 </script>
 
-{#if photos.length}
+{#if frame?.photos.length}
 	<HomeTile {integration}>
 		{#snippet background()}
 			<Ambient {integration} seconds={15} />

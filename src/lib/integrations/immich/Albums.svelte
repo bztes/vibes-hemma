@@ -1,10 +1,11 @@
-<!-- All albums, the pinned ones first. -->
+<!-- The new photos, then all albums, the pinned ones first. -->
 <script lang="ts">
 	import { Pin } from '@lucide/svelte';
 	import { getFrame, getPhotoAlbums } from '#lib/remote/immich.remote.js';
 	import type { IntegrationInfo } from '../types';
 	import type { PhotoAlbum } from './types';
 	import Thumb from './Thumb.svelte';
+	import NewPhotos from './NewPhotos.svelte';
 
 	interface Props {
 		integration: IntegrationInfo;
@@ -53,6 +54,8 @@
 		{/each}
 	</div>
 {/snippet}
+
+<NewPhotos {integration} />
 
 {#if pinned.length}
 	<section class="grid gap-3">

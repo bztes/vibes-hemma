@@ -32,7 +32,8 @@ export const layer = <T>(name: string): T | undefined => layers<T>(name).at(-1);
 
 /** Opens a layer on top of the open ones. */
 export function openLayer(name: string, value: unknown = true) {
-	void pushState('', { layers: [...openLayers(), { name, value }] });
+	// kept in the history: plain data only, not the proxies of reactive state
+	void pushState('', { layers: [...openLayers(), { name, value: $state.snapshot(value) }] });
 }
 
 /**

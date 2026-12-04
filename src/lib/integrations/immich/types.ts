@@ -40,6 +40,18 @@ export interface FramePhoto {
 	news: boolean;
 }
 
+/** The pinned albums and their photos, from `getFrame`. */
+export interface Frame {
+	pins: Pin[];
+	photos: FramePhoto[];
+	/** ms; when the new photos were last looked at, on any tablet */
+	seenAt: number;
+}
+
+/** New photos added after they were last looked at, newest first: the home tile and the ambient screen count them. */
+export const unseenPhotos = (frame: Frame) =>
+	freshPhotos(frame.photos).filter((p) => p.seenAt > frame.seenAt);
+
 export interface Pin {
 	id: string;
 	album: string;
@@ -60,16 +72,34 @@ export const photoUrl = (
 ) => `/media/${encodeURIComponent(integration)}/${kind}/${encodeURIComponent(asset)}`;
 
 /** Photos added this recently count as new: the frame shows them first. */
-export const FRESH_MS = 3 * 24 * 3600_000;
+export const FRESH_MS = 7 * 24 * 3600_000;
 
 export const isFresh = (p: FramePhoto, now = Date.now()) => p.news && now - p.seenAt < FRESH_MS;
 
-/** The new photos, newest first: a <Slideshow> shows them before the rest. */
-export const freshIds = (photos: FramePhoto[]) =>
-	photos
-		.filter((p) => isFresh(p))
-		.sort((a, b) => b.seenAt - a.seenAt)
-		.map((p) => p.id);
+/** The new photos (see `isFresh`), newest first. */
+export const freshPhotos = (photos: FramePhoto[]) =>
+	photos.filter((p) => isFresh(p)).sort((a, b) => b.seenAt - a.seenAt);
+
+/** The ids of the new photos, newest first: a <Slideshow> shows them before the rest. */
+export const freshIds = (photos: FramePhoto[]) => freshPhotos(photos).map((p) => p.id);
+
+/** The new photos of the pinned albums for the viewer, the album of the newest first. */
+export function freshAlbums(frame: Frame) {
+	// newest first, so the albums come in the order of their newest photo
+	const byPin = new Map<string, string[]>();
+	for (const p of freshPhotos(frame.photos)) {
+		let ids = byPin.get(p.pin);
+		if (!ids) byPin.set(p.pin, (ids = []));
+		ids.push(p.id);
+	}
+	return [...byPin].flatMap(([id, assets]) => {
+		const pin = frame.pins.find((q) => q.id === id);
+		return pin ? [{ album: pin.album, name: pin.name, only: assets }] : [];
+	});
+}
+
+/** "1 new photo", "3 new photos". */
+export const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Immich gives local times without a zone; read them as UTC and format them as UTC. */
 const parse = (iso: string) =>

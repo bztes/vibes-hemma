@@ -1,14 +1,23 @@
-/** The album viewer the layout shows over everything. */
+/**
+ * The photo viewer the layout shows over everything: an album, or only the new photos of the
+ * pinned albums.
+ */
 import { closeLayer, layer, openLayer } from '#lib/layers.svelte.js';
 import type { IntegrationInfo } from '../types';
 
-/** An album full screen in the <Lightbox>, at the new photos a notification was about. */
+/** Photos full screen in the <Lightbox>: whole albums or only some of their photos, album after album. */
 export interface ViewerRequest {
 	integration: IntegrationInfo;
-	album: string;
-	albumName: string;
-	/** the new assets: it opens at the first of them in the album */
-	start: string[];
+	albums: {
+		album: string;
+		name: string;
+		/** only these assets; the whole album without */
+		only?: string[];
+	}[];
+	/** it opens at the first of these assets; at the first photo without */
+	at?: string[];
+	/** the new photos: showing them marks them seen */
+	seen?: boolean;
 }
 
 class ViewerState {

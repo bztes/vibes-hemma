@@ -2,7 +2,14 @@ import * as v from 'valibot';
 import { command, query } from '$app/server';
 import { immichOf } from '#lib/server/integrations/index.js';
 import { service } from '#lib/server/integrations/http.js';
-import { frameOf, newsSince, pin, sync, unpin } from '#lib/server/integrations/immich-pins.js';
+import {
+	frameOf,
+	markSeen,
+	newsSince,
+	pin,
+	sync,
+	unpin
+} from '#lib/server/integrations/immich-pins.js';
 
 const id = v.string();
 const page = v.pipe(v.number(), v.integer(), v.minValue(1));
@@ -42,6 +49,12 @@ export const getAlbumAssets = query(v.object({ integration: id, album: id }), as
 /** The pinned albums and their photos. Public like the dashboard; pins are shared by all tablets. */
 export const getFrame = query(id, (integration) => frameOf(integration));
 
+/** The new photos were looked at: the home tile and the ambient screen stop counting them. */
+export const markPhotosSeen = command(id, async (integration) => {
+	await markSeen(integration);
+	void getFrame(integration).refresh();
+});
+
 const pinInput = v.object({ integration: id, album: id });
 
 export const pinAlbum = command(pinInput, async (p) => {
@@ -56,14 +69,16 @@ export const unpinAlbum = command(pinInput, async (p) => {
 
 /**
  * Looks for new photos in the pinned albums. Tablets call it every minute with the cursor of
- * their last call and get what was added since; without a cursor they only get one.
+ * their last call and get what was added since; without a cursor they only get one. With the
+ * `seenAt` of their last call, the frame comes along only when it changed.
  */
 export const checkPinned = command(
-	v.object({ integration: id, since: v.optional(v.number()) }),
+	v.object({ integration: id, since: v.optional(v.number()), seenAt: v.optional(v.number()) }),
 	async (p) => {
 		await service(() => sync(p.integration));
 		const result = await newsSince(p.integration, p.since);
-		if (result.news.length) void getFrame(p.integration).refresh();
+		// another tablet may have looked at the new photos
+		if (result.news.length || result.seenAt !== p.seenAt) void getFrame(p.integration).refresh();
 		return result;
 	}
 );

@@ -76,7 +76,10 @@
 				{/if}
 			</div>
 			{#if t.action}
-				<span class="-my-1 shrink-0 px-2.5 py-1.5 text-sm font-medium text-primary" aria-hidden="true">
+				<span
+					class="-my-1 shrink-0 px-2.5 py-1.5 text-sm font-medium text-primary"
+					aria-hidden="true"
+				>
 					{t.action.label}
 				</span>
 			{/if}
