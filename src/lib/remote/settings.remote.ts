@@ -4,7 +4,7 @@ import { apkInfo } from '#lib/server/android.js';
 import { requireAdmin } from '#lib/server/auth.js';
 import { qrSvg } from '#lib/server/totp.js';
 import { getSetting, setSetting } from '#lib/server/settings.js';
-import { HOME_AFTER, SCHEME_IDS, SCREEN_OFF_AFTER, THEMES } from '#lib/types.js';
+import { AMBIENT_AFTER, SCHEME_IDS, SCREEN_OFF_AFTER, THEMES } from '#lib/types.js';
 
 /** Theme for every tablet. Public: needed before anyone unlocks settings. */
 export const getTheme = query(async () => getSetting('theme'));
@@ -24,13 +24,13 @@ export const setScheme = command(v.picklist(SCHEME_IDS), async (scheme) => {
 	void getScheme().refresh();
 });
 
-/** Seconds without a touch before a tablet shows the home screen again; 0 = never. Public. */
-export const getHomeAfter = query(async () => getSetting('homeAfter'));
+/** Seconds without a touch before a tablet shows the ambient screen; 0 = never. Public. */
+export const getAmbientAfter = query(async () => getSetting('ambientAfter'));
 
-export const setHomeAfter = command(v.picklist(HOME_AFTER), async (seconds) => {
+export const setAmbientAfter = command(v.picklist(AMBIENT_AFTER), async (seconds) => {
 	requireAdmin();
-	await setSetting('homeAfter', seconds);
-	void getHomeAfter().refresh();
+	await setSetting('ambientAfter', seconds);
+	void getAmbientAfter().refresh();
 });
 
 /** Seconds without a touch before a tablet turns its screen off; 0 = never. Public. */

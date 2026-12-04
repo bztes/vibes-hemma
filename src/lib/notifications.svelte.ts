@@ -35,6 +35,8 @@ export interface ToastOptions {
 	tone?: ToastTone;
 	title: string;
 	description?: string;
+	/** URL of a picture shown in place of the icon, e.g. a new photo */
+	image?: string;
 	source?: ToastSource;
 	/** A toast with the key of a shown one replaces it instead of stacking up. */
 	key?: string;
@@ -49,6 +51,7 @@ export interface Toast {
 	tone: ToastTone;
 	title: string;
 	description?: string;
+	image?: string;
 	source?: ToastSource;
 	key?: string;
 	action?: ToastAction;
@@ -143,6 +146,7 @@ function put(id: number | undefined, o: ToastOptions): ToastHandle {
 		tone,
 		title: o.title,
 		description: o.description,
+		image: o.image,
 		source: o.source,
 		key: o.key,
 		action: o.action

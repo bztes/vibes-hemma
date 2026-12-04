@@ -12,6 +12,10 @@ declare global {
 			/** settings are unlocked with the admin PIN */
 			admin: boolean;
 		}
+		interface PageState {
+			/** what is open on top of the page, bottom first: see #lib/layers.svelte.js */
+			layers?: import('#lib/layers.svelte.js').Layer[];
+		}
 	}
 }
 

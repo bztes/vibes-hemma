@@ -1,5 +1,6 @@
 <!-- One device: its state at a glance. A tap only opens its dialog, it never switches anything. -->
 <script lang="ts">
+	import { tile as tileStyle } from '#lib/components/ui/tile.js';
 	import {
 		controls,
 		hasControls,
@@ -57,18 +58,17 @@
 </script>
 
 <button
-	class={[
-		'flex min-h-36 cursor-pointer flex-col justify-between gap-3 rounded-3xl p-4 text-left transition-[background-color,opacity,transform] active:scale-[0.98]',
-		active ? 'bg-primary/15' : alert ? 'bg-danger/10' : 'bg-surface hover:bg-raised',
-		!tile.node.online && 'opacity-55'
-	]}
+	class={tileStyle({
+		tone: active ? 'active' : alert ? 'alert' : 'surface',
+		class: ['min-h-36 cursor-pointer justify-between gap-3', !tile.node.online && 'opacity-55']
+	})}
 	aria-haspopup="dialog"
 	aria-label="{tile.name}: {line}"
 	onclick={onopen}
 >
 	<span
 		class={[
-			'grid size-11 place-items-center rounded-2xl [&_svg]:size-5',
+			'grid size-11 place-items-center rounded-xl [&_svg]:size-5',
 			active
 				? 'bg-primary text-primary-foreground'
 				: alert

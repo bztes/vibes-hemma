@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { LoaderCircle, Play, Star } from '@lucide/svelte';
+	import { closeLayer, layers, openLayer } from '#lib/layers.svelte.js';
 	import { Pager } from '#lib/pager.svelte.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Lightbox from './Lightbox.svelte';
@@ -13,12 +14,16 @@
 		/** a new function starts over */
 		load: (page: number) => Promise<PhotoPage>;
 		empty?: string;
+		/** the album's name, shown full screen */
+		album?: string;
 	}
 
-	let { integration, load, empty = 'No photos here.' }: Props = $props();
+	let { integration, load, album, empty = 'No photos here.' }: Props = $props();
 
 	const photos = new Pager<Photo, number>('1200px');
-	let viewing = $state(false);
+	// full screen is a layer: back closes it
+	const key = $props.id();
+	const viewing = $derived(layers('photo').includes(key));
 	let index = $state(0);
 
 	$effect(() => {
@@ -43,7 +48,7 @@
 			aria-label={p.name ?? 'Photo'}
 			onclick={() => {
 				index = i;
-				viewing = true;
+				openLayer('photo', key);
 			}}
 		>
 			<Thumb {integration} asset={p.id} class="size-full" />
@@ -78,8 +83,9 @@
 	<Lightbox
 		{integration}
 		photos={photos.items}
+		{album}
 		bind:index
-		onclose={() => (viewing = false)}
+		onclose={() => closeLayer('photo', (v) => v === key)}
 		onnearend={() => void photos.more()}
 	/>
 {/if}

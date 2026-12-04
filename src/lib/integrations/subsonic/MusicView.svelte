@@ -1,14 +1,14 @@
 <!-- A Subsonic server: albums, artists, playlists, search, and the tablet's player. -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { ChevronLeft, ListMusic, Search, Shuffle, X } from '@lucide/svelte';
-	import { getRandomSongs } from '#lib/remote/subsonic.remote.js';
+	import { ChevronLeft, ListMusic } from '@lucide/svelte';
 	import Button from '#lib/components/ui/Button.svelte';
-	import { notifier } from '#lib/notifications.svelte.js';
+	import Segmented from '#lib/components/ui/Segmented.svelte';
+	import SearchField from '#lib/components/ui/SearchField.svelte';
 	import ViewState from '../ViewState.svelte';
 	import type { IntegrationInfo } from '../types';
 	import { player } from './player.svelte';
-	import Home from './Home.svelte';
+	import Discover from './Discover.svelte';
 	import Albums from './Albums.svelte';
 	import Artists from './Artists.svelte';
 	import ArtistDetail from './ArtistDetail.svelte';
@@ -19,19 +19,17 @@
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
-	const notify = $derived(notifier(integration));
-
-	type Tab = 'home' | 'albums' | 'artists';
+	type Tab = 'discover' | 'albums' | 'artists';
 	/** `scroll`: where the page below it was scrolled to */
 	type Page = { kind: 'album' | 'playlist' | 'artist'; id: string; scroll: number };
 
 	const tabs: { value: Tab; label: string }[] = [
-		{ value: 'home', label: 'Home' },
+		{ value: 'discover', label: 'Discover' },
 		{ value: 'albums', label: 'Albums' },
 		{ value: 'artists', label: 'Artists' }
 	];
 
-	let tab = $state<Tab>('home');
+	let tab = $state<Tab>('discover');
 	/** pages opened on top of the tab; back goes one down */
 	let stack = $state<Page[]>([]);
 	const page = $derived(stack.at(-1));
@@ -58,14 +56,6 @@
 		stack = [];
 		scroller.scrollTo({ top: 0 });
 	}
-
-	async function shuffle() {
-		try {
-			player.play(integration.id, await getRandomSongs(integration.id));
-		} catch (e) {
-			notify.error('Could not shuffle', e, { key: 'shuffle' });
-		}
-	}
 </script>
 
 <div class="flex size-full flex-col">
@@ -76,51 +66,28 @@
 					<Button variant="ghost" size="icon" aria-label="Back" onclick={back}>
 						<ChevronLeft />
 					</Button>
+					<h1 class="mr-auto text-3xl font-bold tracking-tight">{integration.name}</h1>
 				{:else}
 					<h1 class="text-3xl font-bold tracking-tight">{integration.name}</h1>
-				{/if}
-				<div class="mr-auto flex gap-1 rounded-full bg-surface p-1" role="tablist">
-					{#each tabs as t (t.value)}
-						{@const active = tab === t.value && !page && !searching}
-						<button
-							role="tab"
-							aria-selected={active}
-							class={[
-								'h-9 rounded-full px-4 text-sm font-medium transition-colors',
-								active ? 'bg-raised text-fg shadow-sm' : 'text-muted hover:text-fg'
-							]}
-							onclick={() => {
-								query = '';
-								pick(t.value);
-							}}
-						>
-							{t.label}
-						</button>
-					{/each}
-				</div>
-				<label
-					class="flex h-11 w-full items-center gap-2 rounded-full bg-surface px-4 text-muted focus-within:ring-2 focus-within:ring-ring/40 sm:w-72"
-				>
-					<Search class="size-4 shrink-0" />
-					<input
-						type="search"
-						enterkeyhint="search"
-						class="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
-						placeholder="Search artists, albums, songs"
-						bind:value={query}
-						onkeydown={(e) => {
-							if (e.key === 'Escape') query = '';
+					<Segmented
+						label="Library"
+						showLabel={false}
+						role="tab"
+						tone="surface"
+						class="mr-auto"
+						options={tabs}
+						value={!page && !searching ? tab : null}
+						onchange={(t: Tab) => {
+							query = '';
+							pick(t);
 						}}
 					/>
-					{#if query}
-						<button aria-label="Clear search" onclick={() => (query = '')}>
-							<X class="size-4" />
-						</button>
-					{/if}
-				</label>
-				{#if !page && !searching && tab === 'home'}
-					<Button onclick={shuffle}><Shuffle />Shuffle all</Button>
 				{/if}
+				<SearchField
+					class="sm:w-72"
+					placeholder="Search artists, albums, songs"
+					bind:value={query}
+				/>
 			</header>
 
 			<ViewState name={integration.name}>
@@ -158,7 +125,7 @@
 					{:else if tab === 'artists'}
 						<Artists integration={integration.id} onopen={(id: string) => show('artist', id)} />
 					{:else}
-						<Home integration={integration.id} onopen={show} />
+						<Discover integration={integration.id} onopen={show} />
 					{/if}
 				</div>
 			</ViewState>

@@ -1,6 +1,7 @@
 <!-- An album: its photos, a slideshow of them, and pinning it to the picture frame. -->
 <script lang="ts">
 	import { Pin, PinOff, Presentation, Users } from '@lucide/svelte';
+	import { closeLayer, layer, openLayer } from '#lib/layers.svelte.js';
 	import {
 		getAlbumPhotos,
 		getFrame,
@@ -11,9 +12,10 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import { notifier } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
-	import { frame } from './frame.svelte';
 	import { formatRange } from './types';
 	import PhotoGrid from './PhotoGrid.svelte';
+	import Frame from './Frame.svelte';
+	import FullscreenBoundary from './FullscreenBoundary.svelte';
 
 	let { integration, id }: { integration: IntegrationInfo; id: string } = $props();
 
@@ -22,6 +24,10 @@
 	const pins = $derived(getFrame(integration.id));
 	const pinned = $derived(pins.current?.pins.some((p) => p.album === id) ?? false);
 	let busy = $state(false);
+
+	// the slideshow is a layer: back closes it
+	const playing = $derived(layer('slideshow') === id);
+	const stop = () => closeLayer('slideshow', (v) => v === id);
 
 	const load = $derived((page: number) =>
 		getAlbumPhotos({ integration: integration.id, album: id, page })
@@ -67,7 +73,7 @@
 			variant="primary"
 			size="lg"
 			disabled={!album.assetCount}
-			onclick={() => frame.show({ integration, album: { id, name: album.name } })}
+			onclick={() => openLayer('slideshow', id)}
 		>
 			<Presentation />Slideshow
 		</Button>
@@ -77,4 +83,10 @@
 	</div>
 </section>
 
-<PhotoGrid integration={integration.id} {load} empty="This album is empty." />
+<PhotoGrid integration={integration.id} {load} album={album.name} empty="This album is empty." />
+
+{#if playing}
+	<FullscreenBoundary onclose={stop}>
+		<Frame integration={integration.id} album={{ id, name: album.name }} onclose={stop} />
+	</FullscreenBoundary>
+{/if}

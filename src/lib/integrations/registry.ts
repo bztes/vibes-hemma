@@ -5,30 +5,37 @@
 import type { Component } from 'svelte';
 import type { IntegrationInfo, IntegrationKind } from './types';
 import HubView from './espmatter-hub/HubView.svelte';
-import HubQuick from './espmatter-hub/Quick.svelte';
+import HubTile from './espmatter-hub/Tile.svelte';
 import MusicView from './subsonic/MusicView.svelte';
-import MusicQuick from './subsonic/Quick.svelte';
+import MusicTile from './subsonic/Tile.svelte';
+import MusicGlance from './subsonic/Glance.svelte';
 import PlayerAudio from './subsonic/PlayerAudio.svelte';
 import PhotosView from './immich/PhotosView.svelte';
-import PhotosQuick from './immich/Quick.svelte';
+import PhotosTile from './immich/Tile.svelte';
+import PhotosAmbient from './immich/Ambient.svelte';
 import ImmichServices from './immich/Services.svelte';
 import WeatherView from './weather/WeatherView.svelte';
-import WeatherQuick from './weather/Quick.svelte';
+import WeatherTile from './weather/Tile.svelte';
+import WeatherGlance from './weather/Glance.svelte';
 
 export interface IntegrationParts {
 	/** the full-screen view */
 	View: Component<{ integration: IntegrationInfo }>;
-	/** the controls on the home screen; renders nothing while it has nothing to offer */
-	Quick?: Component<{ integration: IntegrationInfo; onopen: () => void }>;
+	/** the tile on the home screen (a <HomeTile> with a live glance); without one, icon and name */
+	Tile?: Component<{ integration: IntegrationInfo }>;
+	/** the ambient screen's background, e.g. photos; the first integration that has one gets it */
+	Ambient?: Component<{ integration: IntegrationInfo }>;
+	/** a small glance on the ambient screen, white on the background; nothing while nothing is up */
+	Glance?: Component<{ integration: IntegrationInfo }>;
 	/** always mounted in the dashboard layout, with all integrations of the type */
 	Services?: Component<{ integrations: IntegrationInfo[] }>;
 }
 
 export const PARTS = {
-	'espmatter-hub': { View: HubView, Quick: HubQuick },
-	subsonic: { View: MusicView, Quick: MusicQuick, Services: PlayerAudio },
-	immich: { View: PhotosView, Quick: PhotosQuick, Services: ImmichServices },
-	weather: { View: WeatherView, Quick: WeatherQuick }
+	'espmatter-hub': { View: HubView, Tile: HubTile },
+	subsonic: { View: MusicView, Tile: MusicTile, Glance: MusicGlance, Services: PlayerAudio },
+	immich: { View: PhotosView, Tile: PhotosTile, Ambient: PhotosAmbient, Services: ImmichServices },
+	weather: { View: WeatherView, Tile: WeatherTile, Glance: WeatherGlance }
 } satisfies Record<IntegrationKind, IntegrationParts>;
 
 /** The parts of a type as stored (a row can hold a type this version does not know). */

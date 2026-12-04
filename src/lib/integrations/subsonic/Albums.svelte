@@ -5,6 +5,7 @@
 	import { getAlbumPage } from '#lib/remote/subsonic.remote.js';
 	import { Pager } from '#lib/pager.svelte.js';
 	import Button from '#lib/components/ui/Button.svelte';
+	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import AlbumGrid from './AlbumGrid.svelte';
 	import type { Album } from './types';
 
@@ -40,21 +41,14 @@
 
 <div class="flex flex-wrap items-center gap-3">
 	<h2 class="mr-auto text-lg font-semibold">All albums</h2>
-	<div class="flex gap-1 rounded-full bg-surface p-1" role="radiogroup" aria-label="Sort by">
-		{#each sorts as s (s.value)}
-			<button
-				role="radio"
-				aria-checked={sort === s.value}
-				class={[
-					'h-9 rounded-full px-4 text-sm font-medium transition-colors',
-					sort === s.value ? 'bg-raised text-fg shadow-sm' : 'text-muted hover:text-fg'
-				]}
-				onclick={() => (sort = s.value)}
-			>
-				{s.label}
-			</button>
-		{/each}
-	</div>
+	<Segmented
+		label="Sort by"
+		showLabel={false}
+		tone="surface"
+		options={sorts}
+		value={sort}
+		onchange={(s: Sort) => (sort = s)}
+	/>
 </div>
 
 <AlbumGrid {integration} albums={albums.items} {onopen} />

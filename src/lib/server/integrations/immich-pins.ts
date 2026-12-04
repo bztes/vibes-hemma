@@ -133,10 +133,13 @@ async function syncPin(integrationId: string, immich: Immich, p: PinnedAlbum) {
 
 export interface AlbumNews {
 	pin: string;
+	/** the album's name */
 	album: string;
+	/** the Immich album */
+	albumId: string;
 	photos: number;
 	videos: number;
-	/** the new photos, for the frame to show first */
+	/** the new photos and videos, to look at from the notification */
 	assets: string[];
 }
 
@@ -152,15 +155,20 @@ export async function newsSince(integrationId: string, since?: number) {
 	let cursor = since;
 	const news: AlbumNews[] = [];
 	for (const p of pins) {
-		const n: AlbumNews = { pin: p.id, album: p.name, photos: 0, videos: 0, assets: [] };
+		const n: AlbumNews = {
+			pin: p.id,
+			album: p.name,
+			albumId: p.album,
+			photos: 0,
+			videos: 0,
+			assets: []
+		};
 		for (const a of p.assets) {
 			if (!a.news || a.seenAt <= since) continue;
 			cursor = Math.max(cursor, a.seenAt);
 			if (a.video) n.videos++;
-			else {
-				n.photos++;
-				n.assets.push(a.id);
-			}
+			else n.photos++;
+			n.assets.push(a.id);
 		}
 		if (n.photos || n.videos) news.push(n);
 	}

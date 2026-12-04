@@ -1,62 +1,60 @@
 <!--
-	The home screen: clock and the integrations' quick controls,
-	all tiles of one grid. Every tile says how wide it wants to be (s, m, l) and is as tall as its
-	content; home-grid places them in columns (shortest first) and the screen scrolls when they do
-	not fit. Columns keep about the same width on any screen; big screens get more of them.
+	The home screen: clock, buttons for the ambient screen and settings, and one tile per
+	integration, all the same size. Every app opens from here; the browser's (or Android's) back
+	goes back here.
 -->
 <script lang="ts">
 	import { clock } from '#lib/clock.svelte.js';
-	import { Blocks } from '@lucide/svelte';
-	import { goto } from '$app/navigation';
+	import { Blocks, Images, SlidersVertical } from '@lucide/svelte';
+	import { ambient } from '#lib/ambient.svelte.js';
+	import { setShown } from '#lib/shown.svelte.js';
 	import { resolve } from '$app/paths';
-	import QuickControls from '#lib/integrations/QuickControls.svelte';
+	import AppTile from '#lib/integrations/AppTile.svelte';
 	import type { IntegrationInfo } from '#lib/integrations/types.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
-	import HomeTile from './HomeTile.svelte';
-	import { HomeGrid, setHomeGrid } from './home-grid.svelte.js';
 
 	let { integrations }: { integrations: IntegrationInfo[] } = $props();
 
-	const href = (id: string) => resolve('/(dash)/app/[id]', { id });
-
-	const grid = new HomeGrid();
-	setHomeGrid(grid);
-
-	let space = $state<HTMLElement>();
-	$effect(() => {
-		if (!space) return;
-		const el = space;
-		const observer = new ResizeObserver(() => {
-			grid.gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-			grid.space = el.clientWidth;
-		});
-		observer.observe(el);
-		return () => observer.disconnect();
-	});
+	// behind the ambient screen the tiles wait
+	setShown(() => !ambient.open);
 </script>
 
 <div class="absolute inset-0 scrollbar-thin overflow-y-auto px-4 pt-6 pb-10 md:px-10 md:py-8">
-	<!-- measures the space and the gap (the `gap-x-…` is only read, see the effect) -->
-	<div bind:this={space} class="gap-x-3 md:gap-x-4">
-		<div
-			class="relative mx-auto"
-			class:invisible={!grid.space}
-			style:width="{grid.width}px"
-			style:height="{grid.height}px"
-		>
-			<HomeTile size="m" class="flex flex-col justify-center px-1 py-2">
-				<p class="text-6xl font-semibold tracking-tight tabular-nums md:text-8xl">{clock.time}</p>
-				<p class="mt-1 truncate text-lg text-muted md:text-xl">{clock.date}</p>
-			</HomeTile>
+	<header class="mb-6 flex items-start justify-between gap-4 md:mb-8">
+		<div class="min-w-0 px-1">
+			<p class="text-6xl font-semibold tracking-tight tabular-nums md:text-8xl">{clock.time}</p>
+			<p class="mt-1 truncate text-lg text-muted md:text-xl">{clock.date}</p>
+		</div>
+		<div class="flex shrink-0 gap-1">
+			<Button
+				variant="ghost"
+				size="icon-lg"
+				aria-label="Show the ambient screen"
+				class="text-muted"
+				onclick={() => ambient.show()}
+			>
+				<Images />
+			</Button>
+			<Button
+				variant="ghost"
+				size="icon-lg"
+				href={resolve('/(dash)/settings')}
+				aria-label="Settings"
+				class="text-muted"
+			>
+				<SlidersVertical />
+			</Button>
+		</div>
+	</header>
 
+	{#if integrations.length}
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 md:gap-4">
 			{#each integrations as i (i.id)}
-				<QuickControls integration={i} onopen={() => goto(href(i.id))} />
+				<AppTile integration={i} />
 			{/each}
 		</div>
-	</div>
-
-	{#if !integrations.length}
+	{:else}
 		<div class="grid h-80 place-items-center">
 			<EmptyState
 				icon={Blocks}

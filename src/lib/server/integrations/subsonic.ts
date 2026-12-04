@@ -152,11 +152,6 @@ export class Subsonic {
 		};
 	}
 
-	async randomSongs(size = 50) {
-		const r = await this.call('getRandomSongs', { size });
-		return list((r.randomSongs as Raw)?.song).map(song);
-	}
-
 	scrobble(id: string, submission: boolean) {
 		return this.call('scrobble', { id, submission: String(submission) });
 	}

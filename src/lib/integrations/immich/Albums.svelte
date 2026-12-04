@@ -1,10 +1,8 @@
 <!-- All albums, the pinned ones first. -->
 <script lang="ts">
-	import { Pin, Presentation } from '@lucide/svelte';
+	import { Pin } from '@lucide/svelte';
 	import { getFrame, getPhotoAlbums } from '#lib/remote/immich.remote.js';
-	import Button from '#lib/components/ui/Button.svelte';
 	import type { IntegrationInfo } from '../types';
-	import { frame } from './frame.svelte';
 	import type { PhotoAlbum } from './types';
 	import Thumb from './Thumb.svelte';
 
@@ -58,12 +56,7 @@
 
 {#if pinned.length}
 	<section class="grid gap-3">
-		<div class="flex flex-wrap items-center gap-3">
-			<h2 class="mr-auto text-lg font-semibold">On the picture frame</h2>
-			<Button size="sm" onclick={() => frame.show({ integration })}>
-				<Presentation />Start
-			</Button>
-		</div>
+		<h2 class="text-lg font-semibold">On the picture frame</h2>
 		{@render grid(pinned)}
 	</section>
 {/if}

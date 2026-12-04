@@ -34,13 +34,9 @@ export const searchPhotos = query(
 			: service(async () => (await immichOf(p.integration)).search(p.query, p.page, PAGE_SIZE))
 );
 
-/** Every photo of an album, for a slideshow of an album that is not pinned. */
-export const getSlideshow = query(v.object({ integration: id, album: id }), async (p) =>
-	service(async () =>
-		(await immichOf(p.integration))
-			.allAssets(p.album)
-			.then((all) => all.filter((a) => !a.video).map((a) => a.id))
-	)
+/** Every photo and video of an album, newest first; for the viewer and an album's slideshow. */
+export const getAlbumAssets = query(v.object({ integration: id, album: id }), async (p) =>
+	service(async () => (await immichOf(p.integration)).allAssets(p.album))
 );
 
 /** The pinned albums and their photos. Public like the dashboard; pins are shared by all tablets. */

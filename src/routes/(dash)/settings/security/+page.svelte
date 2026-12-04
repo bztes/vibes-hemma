@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { goHome } from '#lib/home.js';
 	import { changePin, lockEverywhere } from '#lib/remote/auth.remote.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
@@ -26,7 +25,7 @@
 		if (!ok) return;
 		try {
 			await lockEverywhere();
-			await goto(resolve('/(dash)'));
+			await goHome();
 		} catch (e) {
 			toast.error('Could not lock settings', e);
 		}

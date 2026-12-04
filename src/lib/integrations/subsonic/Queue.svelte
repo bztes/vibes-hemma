@@ -24,7 +24,7 @@
 		: 'songs'} · {left} still to come"
 	size="lg"
 >
-	<ol class="-mx-3 grid">
+	<ol class="-mx-3 grid grid-cols-1">
 		{#each player.queue as s, i (`${i}:${s.id}`)}
 			{@const playing = i === player.index}
 			<li class={['group flex items-center gap-1 rounded-2xl', playing && 'bg-raised']}>

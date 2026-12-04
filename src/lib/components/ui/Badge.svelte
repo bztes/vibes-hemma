@@ -7,6 +7,8 @@
 			tone: {
 				neutral: 'bg-raised text-muted',
 				primary: 'bg-primary/15 text-link',
+				/** stands out over photos */
+				solid: 'bg-primary text-primary-foreground',
 				warning: 'bg-warning/15 text-warning',
 				danger: 'bg-danger/15 text-danger'
 			}

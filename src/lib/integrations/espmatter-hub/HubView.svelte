@@ -5,6 +5,7 @@
 	import { activateScene, getHubState, hubAct } from '#lib/remote/espmatter-hub.remote.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import { errorMessage, notifier } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
 	import { allTags, tilesOf, type Endpoint, type HubAction, type Tile } from './matter';
@@ -139,20 +140,15 @@
 			</header>
 
 			{#if tags.length}
-				<nav class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Rooms">
-					{#each [null, ...tags] as t (t ?? '')}
-						<button
-							class={[
-								'h-10 shrink-0 rounded-full px-4 text-sm font-medium transition-colors',
-								room === t ? 'bg-fg text-bg' : 'bg-surface text-muted hover:text-fg'
-							]}
-							aria-pressed={room === t}
-							onclick={() => (room = t)}
-						>
-							{t ?? 'All'}
-						</button>
-					{/each}
-				</nav>
+				<Segmented
+					label="Rooms"
+					showLabel={false}
+					tone="surface"
+					class="w-fit max-w-full"
+					options={[{ value: '', label: 'All' }, ...tags.map((t) => ({ value: t, label: t }))]}
+					value={room ?? ''}
+					onchange={(t: string) => (room = t || null)}
+				/>
 			{/if}
 
 			{#if scenes.length}
@@ -160,15 +156,12 @@
 					<h2 class="text-sm font-semibold text-muted">Scenes</h2>
 					<div class="flex flex-wrap gap-2">
 						{#each scenes as s (s.id)}
-							<button
-								class={[
-									'flex h-11 items-center gap-2 rounded-2xl px-4 text-sm font-medium transition-[background-color,transform] active:scale-95 [&_svg]:size-4',
-									s.active ? 'bg-primary text-primary-foreground' : 'bg-surface hover:bg-raised'
-								]}
+							<Button
+								variant={s.active ? 'primary' : 'surface'}
 								onclick={() => runScene(s.id, s.name)}
 							>
 								<Sparkles />{s.name}
-							</button>
+							</Button>
 						{/each}
 					</div>
 				</section>

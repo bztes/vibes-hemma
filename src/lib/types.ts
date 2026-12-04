@@ -25,10 +25,10 @@ export const SCHEME_IDS = SCHEMES.map<SchemeId>((s) => s.id);
 /** How long settings stay unlocked after the last action. */
 export const UNLOCK_MINUTES = 15;
 
-/** Choices for going back to the home screen when nobody touches the tablet, in seconds. */
-export const HOME_AFTER = [0, 30, 60, 120, 300, 600] as const;
+/** Choices for showing the ambient screen when nobody touches the tablet, in seconds. */
+export const AMBIENT_AFTER = [0, 30, 60, 120, 300, 600] as const;
 
-export type HomeAfter = (typeof HOME_AFTER)[number];
+export type AmbientAfter = (typeof AMBIENT_AFTER)[number];
 
 /** Choices for turning the screen off when nobody touches the tablet, in seconds. */
 export const SCREEN_OFF_AFTER = [0, 60, 300, 600, 1800, 3600] as const;

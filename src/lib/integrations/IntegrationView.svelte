@@ -4,8 +4,11 @@
 	import type { IntegrationInfo } from './types';
 	import { partsOf } from './registry';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import { setShown } from '#lib/shown.svelte.js';
 
-	let { integration }: { integration: IntegrationInfo } = $props();
+	let { integration, shown = true }: { integration: IntegrationInfo; shown?: boolean } = $props();
+
+	setShown(() => shown);
 
 	const View = $derived(partsOf(integration.type)?.View);
 </script>

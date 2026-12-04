@@ -8,13 +8,15 @@
 	interface Props {
 		integration: string;
 		photos: Photo[];
+		/** the album they are from, shown under the date */
+		album?: string;
 		index: number;
 		onclose: () => void;
 		/** the last few photos are shown: load more */
 		onnearend?: () => void;
 	}
 
-	let { integration, photos, index = $bindable(), onclose, onnearend }: Props = $props();
+	let { integration, photos, album, index = $bindable(), onclose, onnearend }: Props = $props();
 
 	const photo = $derived(photos[index]);
 
@@ -55,7 +57,7 @@
 	<header class="flex items-center gap-3 p-3">
 		<div class="min-w-0 flex-1 px-2">
 			<p class="truncate font-medium">{formatDay(photo?.takenAt)}</p>
-			<p class="truncate text-xs text-white/60">{photo?.name}</p>
+			{#if album}<p class="truncate text-xs text-white/60">{album}</p>{/if}
 		</div>
 		<span class="text-sm text-white/60 tabular-nums">{index + 1} / {photos.length}</span>
 		<Button

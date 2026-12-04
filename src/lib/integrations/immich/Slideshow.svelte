@@ -1,11 +1,12 @@
 <!--
-	Photos one after another with a cross-fade. New photos (see `fresh`) and `first` come first,
+	Photos one after another with a cross-fade. New photos (see `fresh`) come first,
 	the rest in random order. Photos that turn up later are shown next if fresh, else at the end.
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { screen } from '#lib/screen.svelte.js';
+	import { isShown } from '#lib/shown.svelte.js';
 	import { photoUrl, type SlideshowControls } from './types';
 
 	interface Props {
@@ -13,8 +14,6 @@
 		/** asset ids */
 		photos: string[];
 		/** shown first, in this order */
-		first?: string[];
-		/** shown after `first`, before the rest */
 		fresh?: string[];
 		seconds?: number;
 		/** position it with `class` (e.g. absolute inset-0); `contain` shows the whole photo on a blurred copy of itself */
@@ -30,7 +29,6 @@
 	let {
 		integration,
 		photos,
-		first = [],
 		fresh = [],
 		seconds = 12,
 		fit = 'cover',
@@ -48,15 +46,15 @@
 		return list;
 	}
 
+	const inSight = isShown();
+
 	let order = $state<string[]>([]);
 	let index = $state(0);
-	/** turns over every time a photo is shown, so the timer starts anew */
-	let shown = $state(0);
 
 	// keep the order when the photos change: drop the gone ones, put the new ones in
 	$effect(() => {
 		const all = new Set(photos);
-		const ahead = [...new Set([...first, ...fresh])].filter((id) => all.has(id));
+		const ahead = [...new Set(fresh)].filter((id) => all.has(id));
 		untrack(() => arrange(all, ahead));
 	});
 
@@ -78,11 +76,42 @@
 		}
 	}
 
+	/** the photo to show; `shown` turns to it once it has loaded */
 	const photo = $derived(order[index]);
 	const upcoming = $derived(order[(index + 1) % order.length]);
+	/** the photo on screen: the one before stays until the next is loaded, so it never fades in half done */
+	let shown = $state<string>();
 
 	$effect(() => {
-		current = photo;
+		const id = photo;
+		if (!id) {
+			shown = undefined;
+			return;
+		}
+		if (id === untrack(() => shown)) return;
+		let gone = false;
+		let skip: ReturnType<typeof setTimeout> | undefined;
+		const img = new Image();
+		img.src = photoUrl(integration, id, 'preview');
+		img.decode().then(
+			() => {
+				if (!gone) shown = id;
+			},
+			() => {
+				// broken or gone: on to the next one, after a moment in case they all are
+				if (!gone) skip = setTimeout(next, 2000);
+			}
+		);
+		return () => {
+			gone = true;
+			clearTimeout(skip);
+			// stop loading a photo that was skipped past
+			if (!img.complete) img.src = '';
+		};
+	});
+
+	$effect(() => {
+		current = shown;
 	});
 
 	function next() {
@@ -94,21 +123,20 @@
 			if (order[0] === last && order.length > 1) order.push(order.shift()!);
 			index = 0;
 		} else index++;
-		shown++;
 	}
 
 	function previous() {
 		if (!order.length) return;
 		index = (index - 1 + order.length) % order.length;
-		shown++;
 	}
 
 	controls = { next, previous };
 
 	$effect(() => {
+		// counts from when a photo is on screen, not from when it was asked for
 		void shown;
-		// while the screen is off it stays on this photo, and goes on from it when the screen is on
-		if (paused || screen.off || order.length < 2) return;
+		// while the screen is off or it is out of sight it stays on this photo, and goes on from it after
+		if (paused || screen.off || !inSight() || order.length < 2) return;
 		const id = setTimeout(next, seconds * 1000);
 		return () => clearTimeout(id);
 	});
@@ -122,9 +150,9 @@
 </script>
 
 <div class={['overflow-hidden bg-black', className]}>
-	{#key photo}
-		{#if photo}
-			{@const src = photoUrl(integration, photo, 'preview')}
+	{#key shown}
+		{#if shown}
+			{@const src = photoUrl(integration, shown, 'preview')}
 			<div class="absolute inset-0" transition:fade={{ duration: 1200 }}>
 				{#if fit === 'contain'}
 					<img
@@ -138,7 +166,6 @@
 					{src}
 					alt=""
 					class={['relative size-full', fit === 'contain' ? 'object-contain' : 'object-cover']}
-					onerror={next}
 				/>
 			</div>
 		{/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Blocks, CircleUser, Lock, Palette, Shield, Users, X } from '@lucide/svelte';
 	import { getMe } from '#lib/remote/login.remote.js';
-	import { goto } from '$app/navigation';
+	import { goHome } from '#lib/home.js';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { getAdminState, lock } from '#lib/remote/auth.remote.js';
@@ -35,7 +35,7 @@
 	async function lockNow() {
 		try {
 			await lock();
-			await goto(resolve('/(dash)'));
+			await goHome();
 		} catch (e) {
 			toast.error('Could not lock settings', e);
 		}

@@ -33,7 +33,7 @@
 </script>
 
 <section
-	class="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
+	class="pointer-events-none fixed top-4 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 flex-col-reverse gap-2"
 	aria-label="Notifications"
 	aria-live="polite"
 	onpointerenter={pauseToasts}
@@ -46,11 +46,25 @@
 		{@const SourceIcon = t.source?.icon ? iconFor(t.source.icon) : null}
 		<div
 			animate:flip={{ duration: 200 }}
-			in:fly={{ y: 12, duration: 200 }}
-			out:fly={{ x: 40, duration: 150 }}
+			in:fly={{ y: -12, duration: 200 }}
+			out:fly={{ y: -12, duration: 150 }}
 			class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-xl backdrop-blur"
 		>
-			<Icon class={['mt-0.5 size-4 shrink-0', colors[t.tone]]} />
+			{#if t.image}
+				{#if t.action}
+					<button
+						class="shrink-0 overflow-hidden rounded-xl"
+						aria-label={t.action.label}
+						onclick={() => run(t)}
+					>
+						<img src={t.image} alt="" class="size-14 object-cover" />
+					</button>
+				{:else}
+					<img src={t.image} alt="" class="size-14 shrink-0 rounded-xl object-cover" />
+				{/if}
+			{:else}
+				<Icon class={['mt-0.5 size-4 shrink-0', colors[t.tone]]} />
+			{/if}
 			<div class="min-w-0 flex-1">
 				{#if t.source}
 					<p class="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-muted">

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Check, Download, Monitor, Moon, Sun } from '@lucide/svelte';
 	import {
+		getAmbientAfter,
 		getApkDownload,
-		getHomeAfter,
 		getScheme,
 		getScreenOffAfter,
 		getTheme,
-		setHomeAfter,
+		setAmbientAfter,
 		setScheme,
 		setScreenOffAfter,
 		setTheme
@@ -19,10 +19,10 @@
 	import QrCode from '#lib/components/ui/QrCode.svelte';
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import {
-		HOME_AFTER,
+		AMBIENT_AFTER,
 		SCHEMES,
 		SCREEN_OFF_AFTER,
-		type HomeAfter,
+		type AmbientAfter,
 		type SchemeId,
 		type ScreenOffAfter,
 		type ThemeChoice
@@ -30,18 +30,18 @@
 
 	const current = $derived(await getTheme());
 	const currentScheme = $derived(await getScheme());
-	const homeAfter = $derived(await getHomeAfter());
+	const ambientAfter = $derived(await getAmbientAfter());
 	const screenOffAfter = $derived(await getScreenOffAfter());
 	const apkDownload = $derived(await getApkDownload(page.url.origin));
 
 	const afterLabel = (s: number) =>
 		s === 0 ? 'Never' : s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`;
 
-	async function chooseHomeAfter(seconds: HomeAfter) {
+	async function chooseAmbientAfter(seconds: AmbientAfter) {
 		try {
-			await setHomeAfter(seconds);
+			await setAmbientAfter(seconds);
 		} catch (e) {
-			toast.error('Could not save the home screen setting', e);
+			toast.error('Could not save the ambient screen setting', e);
 		}
 	}
 
@@ -156,21 +156,21 @@
 
 <Card
 	class="border border-line"
-	title="Home screen"
-	description="When nobody touches a tablet for this long, it goes back to the home screen."
+	title="Ambient screen"
+	description="When nobody touches a tablet for this long, it goes back to the home screen and shows the ambient screen: pinned photos with the clock and a glance at your apps, such as the weather or the song playing. A tap shows the home screen. For a picture frame that is always on, set the screen off below to Never."
 >
 	<Segmented
-		label="Back to home after"
-		options={HOME_AFTER.map((s) => ({ value: s, label: afterLabel(s) }))}
-		value={homeAfter}
-		onchange={chooseHomeAfter}
+		label="Ambient screen after"
+		options={AMBIENT_AFTER.map((s) => ({ value: s, label: afterLabel(s) }))}
+		value={ambientAfter}
+		onchange={chooseAmbientAfter}
 	/>
 </Card>
 
 <Card
 	class="border border-line"
 	title="Screen"
-	description="When nobody touches a tablet for this long, its screen turns off. A touch or a notification turns it on again. In the Tavla Android app the backlight turns off; in other browsers the screen goes black and the tablet stays awake (needs https)."
+	description="When nobody touches a tablet for this long, its screen turns off. A touch or a notification turns it on again. With Never it stays on. In the Tavla Android app the backlight turns off; in other browsers the screen goes black. Outside the app the tablet only stays awake with https; without it the tablet sleeps by its own settings."
 >
 	<Segmented
 		label="Screen off after"

@@ -1,6 +1,5 @@
 <!-- The weather of one place: now, the next 24 hours and 7 days. -->
 <script lang="ts">
-	import { poll } from '../poll.svelte.js';
 	import {
 		CloudOff,
 		Droplet,
@@ -12,26 +11,21 @@
 		Thermometer,
 		Wind
 	} from '@lucide/svelte';
-	import { getWeather } from '#lib/remote/weather.remote.js';
 	import Button from '#lib/components/ui/Button.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import { errorMessage } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
 	import { SKY, condition, type SkyKind } from './codes';
+	import { liveWeather } from './live.svelte';
 	import { degrees, hourLabel, placeTime, unitLabels } from './types';
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
-	/** The server caches for an hour; this only picks up its new forecasts. */
-	const POLL_MS = 15 * 60_000;
-
-	const weather = $derived(getWeather(integration.id));
-
-	poll(() => weather, POLL_MS);
-
-	const w = $derived(weather.current);
-	const now = $derived(w && condition(w.current.code, w.current.day));
-	const today = $derived(w?.days[0]);
+	const live = liveWeather(() => integration.id);
+	const weather = $derived(live.query);
+	const w = $derived(live.w);
+	const now = $derived(live.now);
+	const today = $derived(live.today);
 	const units = $derived(w && unitLabels(w.units));
 
 	/** the kinds of weather the week has, for the legend */

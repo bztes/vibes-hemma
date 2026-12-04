@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
 	import { listIntegrations } from '#lib/remote/integrations.remote.js';
-	import { getHomeAfter, getScreenOffAfter } from '#lib/remote/settings.remote.js';
+	import { getAmbientAfter, getScreenOffAfter } from '#lib/remote/settings.remote.js';
 	import { offerAppUpdate } from '#lib/app-update.js';
 	import { screen } from '#lib/screen.svelte.js';
-	import Dock from '#lib/components/dash/Dock.svelte';
+	import { ambient } from '#lib/ambient.svelte.js';
+	import { goHome, trackHistory } from '#lib/home.js';
+	import Ambient from '#lib/components/dash/Ambient.svelte';
 	import HomeScreen from '#lib/components/dash/HomeScreen.svelte';
 	import ScreenOff from '#lib/components/dash/ScreenOff.svelte';
 	import IntegrationView from '#lib/integrations/IntegrationView.svelte';
@@ -16,7 +16,7 @@
 	let { children }: LayoutProps = $props();
 
 	const integrations = $derived(await listIntegrations());
-	const homeAfter = $derived(await getHomeAfter());
+	const ambientAfter = $derived(await getAmbientAfter());
 	const screenOffAfter = $derived(await getScreenOffAfter());
 
 	const onSettings = $derived(page.route.id?.startsWith('/(dash)/settings') ?? false);
@@ -24,20 +24,48 @@
 	const active = $derived(onSettings ? undefined : integrations.find((a) => a.id === requestedId));
 	const onHome = $derived(!onSettings && !active);
 
-	// back to the home screen when nobody touched the tablet for a while
+	// back from an app is the home screen, and the app stays as it was (album, tab, scrolled to):
+	// apps opened since the tablet was last idle stay mounted, out of sight
+	let kept = $state<string[]>([]);
+	const mounted = $derived(integrations.filter((i) => i.id === active?.id || kept.includes(i.id)));
+	$effect(() => {
+		if (active && !kept.includes(active.id)) kept.push(active.id);
+	});
+
+	// going home clears the history, so back on the home screen leads nowhere
+	trackHistory();
+
+	// the ambient screen when nobody touched the tablet for a while
 	let idle: ReturnType<typeof setTimeout> | undefined;
+
+	function waitForIdle() {
+		clearTimeout(idle);
+		if (!ambientAfter || ambient.open) return;
+		idle = setTimeout(() => ambient.show(), ambientAfter * 1000);
+	}
+
+	/** how long the ambient screen shows before the home screen replaces the app behind it */
+	const HOME_BEHIND_MS = 5000;
+
+	// behind the ambient screen, the app makes way for the home screen and every app starts afresh
+	// next time; a tap before that is back in the app
+	$effect(() => {
+		if (!ambient.open) return;
+		const id = setTimeout(() => {
+			void (onHome ? Promise.resolve() : goHome()).then(() => (kept = []));
+		}, HOME_BEHIND_MS);
+		return () => clearTimeout(id);
+	});
 
 	function touched() {
 		screen.touched();
-		clearTimeout(idle);
-		if (onHome || !homeAfter) return;
-		idle = setTimeout(() => void goto(resolve('/(dash)')), homeAfter * 1000);
+		waitForIdle();
 	}
 
-	// every navigation and every change of the setting starts the wait anew
+	// every navigation, change of the setting and closing of the ambient screen starts the wait anew
 	$effect(() => {
-		void [page.url.pathname, homeAfter];
-		touched();
+		void [page.url.pathname, ambientAfter, ambient.open];
+		waitForIdle();
 		return () => clearTimeout(idle);
 	});
 
@@ -66,21 +94,26 @@
 		screen.dark && '[content-visibility:hidden]'
 	]}
 >
-	{#if active}
-		{#key active.id}
-			<IntegrationView integration={active} />
-		{/key}
-	{:else if onHome}
+	{#each mounted as integration (integration.id)}
+		{@const shown = integration.id === active?.id}
+		<div
+			class={['absolute inset-0', !shown && 'pointer-events-none [content-visibility:hidden]']}
+			inert={!shown}
+		>
+			<IntegrationView {integration} shown={shown && !ambient.open} />
+		</div>
+	{/each}
+	{#if onHome}
 		<HomeScreen {integrations} />
 	{/if}
 
 	{@render children()}
-
-	<Dock apps={integrations} activeId={active?.id ?? null} {onHome} {onSettings} />
 </div>
 
 {#each SERVICES as { kind, Services } (kind)}
 	<Services integrations={integrations.filter((i) => i.type === kind)} />
 {/each}
+
+<Ambient {integrations} />
 
 <ScreenOff />

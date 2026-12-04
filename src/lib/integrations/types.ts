@@ -19,21 +19,11 @@ export interface ConfigField {
 	permissions?: { name: string; why: string }[];
 }
 
-/**
- * How wide a tile is on the home screen; the home screen places the tiles by itself.
- * The height is always the tile's own: whatever its content needs.
- * s one column of the home screen grid, m two, l four; the grid has as many columns as fit
- * (see HomeScreen), so a tile keeps about its size on any screen.
- */
-export type TileSize = 's' | 'm' | 'l';
-
 export interface IntegrationType {
 	label: string;
 	description: string;
 	icon: IconKey;
 	fields: ConfigField[];
-	/** size of the integration's quick controls on the home screen */
-	home: TileSize;
 }
 
 export const INTEGRATIONS = {
@@ -41,7 +31,6 @@ export const INTEGRATIONS = {
 		label: 'ESPMatter Hub',
 		description: 'Lights, plugs, climate, blinds, sensors and scenes of a Matter hub.',
 		icon: 'house',
-		home: 'm',
 		fields: [
 			{
 				key: 'url',
@@ -69,7 +58,6 @@ export const INTEGRATIONS = {
 		label: 'Music (Subsonic)',
 		description: 'Albums, playlists and playback from vibes-stream or another OpenSubsonic server.',
 		icon: 'music',
-		home: 'l',
 		fields: [
 			{
 				key: 'url',
@@ -89,7 +77,6 @@ export const INTEGRATIONS = {
 		label: 'Photos (Immich)',
 		description: 'Albums and photos of an Immich server, and a picture frame of pinned albums.',
 		icon: 'image',
-		home: 'l',
 		fields: [
 			{
 				key: 'url',
@@ -114,7 +101,6 @@ export const INTEGRATIONS = {
 		label: 'Weather',
 		description: 'Current weather and a 7-day forecast for any place in the world, by Open-Meteo.',
 		icon: 'weather',
-		home: 'm',
 		fields: [
 			{
 				key: 'location',
@@ -151,7 +137,3 @@ export interface IntegrationInfo {
 	name: string;
 	icon: string;
 }
-
-/** The home screen tile size an integration asks for. */
-export const homeSize = (integration: Pick<IntegrationInfo, 'type'>): TileSize =>
-	integrationType(integration.type)?.home ?? 'm';

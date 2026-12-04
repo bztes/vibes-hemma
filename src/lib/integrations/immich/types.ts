@@ -64,6 +64,13 @@ export const FRESH_MS = 3 * 24 * 3600_000;
 
 export const isFresh = (p: FramePhoto, now = Date.now()) => p.news && now - p.seenAt < FRESH_MS;
 
+/** The new photos, newest first: a <Slideshow> shows them before the rest. */
+export const freshIds = (photos: FramePhoto[]) =>
+	photos
+		.filter((p) => isFresh(p))
+		.sort((a, b) => b.seenAt - a.seenAt)
+		.map((p) => p.id);
+
 /** Immich gives local times without a zone; read them as UTC and format them as UTC. */
 const parse = (iso: string) =>
 	new Date(iso.endsWith('Z') || /[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);

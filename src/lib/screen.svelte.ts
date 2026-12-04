@@ -5,9 +5,10 @@
  * A web page cannot switch the backlight itself:
  * - The Tavla Android app (android/) has a JavaScript API that dims the
  *   backlight or switches the screen really off, and on again.
- * - Anywhere else the page goes black (on OLED panels that is as good as off) and holds a screen
- *   wake lock, so the device does not go to sleep and the page can still wake up for a
- *   notification. The wake lock needs https (or localhost).
+ * - Anywhere else the page goes black (on OLED panels that is as good as off).
+ * Either way the page always holds a screen wake lock, so only Tavla decides when the screen goes
+ * off (with the timeout "never" it stays on) and the page can still wake up for a notification.
+ * The wake lock needs https (or localhost); without it the device sleeps by its own settings.
  */
 import { browser } from '$app/env';
 import { tavlaApp as app } from './tavla-app.js';
@@ -30,10 +31,10 @@ class ScreenState {
 	/** how many things (e.g. a playing picture frame) keep the screen on right now */
 	#holds = 0;
 
-	/** Sets the timeout and starts the wait anew. 0 leaves the screen to the device's own settings. */
+	/** Sets the timeout and starts the wait anew; 0 keeps the screen on. */
 	setTimeout(seconds: number) {
 		this.#after = seconds;
-		this.#lockIfNeeded();
+		this.#keepAwake();
 		if (!seconds && this.off) this.wake();
 		else this.#restart();
 	}
@@ -44,14 +45,12 @@ class ScreenState {
 	 */
 	hold() {
 		this.#holds++;
-		this.#lockIfNeeded();
 		this.wake();
 		let released = false;
 		return () => {
 			if (released) return;
 			released = true;
 			this.#holds--;
-			this.#lockIfNeeded();
 			this.#restart();
 		};
 	}
@@ -89,16 +88,6 @@ class ScreenState {
 			this.#timer = setTimeout(() => this.sleep(), this.#after * 1000);
 	}
 
-	/** A timeout or a hold needs the wake lock; with neither the device sleeps by its own settings. */
-	#lockIfNeeded() {
-		if (this.#needsLock) this.#keepAwake();
-		else void this.#lock?.release();
-	}
-
-	get #needsLock() {
-		return this.#after > 0 || this.#holds > 0;
-	}
-
 	/** Holds a wake lock while the page is shown; the browser drops it whenever the page is hidden. */
 	#keepAwake() {
 		if (!browser) return;
@@ -113,7 +102,7 @@ class ScreenState {
 	}
 
 	async #acquire() {
-		if (!this.#needsLock || (this.#lock && !this.#lock.released)) return;
+		if (this.#lock && !this.#lock.released) return;
 		try {
 			this.#lock = await navigator.wakeLock?.request('screen');
 		} catch {

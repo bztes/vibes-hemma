@@ -8,7 +8,8 @@
 	import { checkPinned } from '#lib/remote/immich.remote.js';
 	import { notifier } from '#lib/notifications.svelte.js';
 	import type { IntegrationInfo } from '../types';
-	import { frame } from './frame.svelte';
+	import { viewer } from './viewer.svelte';
+	import { photoUrl } from './types';
 
 	let { integration }: { integration: IntegrationInfo } = $props();
 
@@ -53,11 +54,18 @@
 					.join(' and ');
 				notify.info(n.album, what, {
 					key: `news:${n.pin}`,
+					image: n.assets.length ? photoUrl(integration.id, n.assets[0]) : undefined,
 					duration: 30_000,
 					action: n.assets.length
 						? {
 								label: 'Show',
-								run: () => frame.show({ integration, first: n.assets })
+								run: () =>
+									viewer.show({
+										integration,
+										album: n.albumId,
+										albumName: n.album,
+										start: n.assets
+									})
 							}
 						: undefined
 				});

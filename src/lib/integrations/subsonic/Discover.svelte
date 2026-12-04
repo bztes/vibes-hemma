@@ -11,11 +11,11 @@
 
 	let { integration, onopen }: Props = $props();
 
-	const home = $derived(await getMusicHome(integration));
+	const data = $derived(await getMusicHome(integration));
 	const shelves = $derived(
 		[
-			{ title: 'Recently played', albums: home.recent },
-			{ title: 'Newest', albums: home.newest }
+			{ title: 'Recently played', albums: data.recent },
+			{ title: 'Newest', albums: data.newest }
 		].filter((s) => s.albums.length)
 	);
 </script>
@@ -40,11 +40,11 @@
 	{@render shelf(s.title, s.albums)}
 {/each}
 
-{#if home.playlists.length}
+{#if data.playlists.length}
 	<section class="grid gap-3">
 		<h2 class="text-lg font-semibold">Playlists</h2>
 		<div class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2">
-			{#each home.playlists as p (p.id)}
+			{#each data.playlists as p (p.id)}
 				<button
 					class="flex items-center gap-3 rounded-2xl bg-surface p-2 text-left transition-colors hover:bg-raised"
 					onclick={() => onopen('playlist', p.id)}
@@ -60,6 +60,6 @@
 	</section>
 {/if}
 
-{#if !shelves.length && !home.playlists.length}
+{#if !shelves.length && !data.playlists.length}
 	<p class="py-16 text-center text-muted">The library is empty.</p>
 {/if}

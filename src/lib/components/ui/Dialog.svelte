@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { X } from '@lucide/svelte';
+	import { closeLayer, layers, openLayer } from '#lib/layers.svelte.js';
 
 	interface Props {
 		open: boolean;
@@ -23,6 +24,25 @@
 	}: Props = $props();
 
 	let dialog: HTMLDialogElement;
+
+	// an open dialog is a layer: back closes it, and closing it takes its history entry away
+	const key = $props.id();
+	const inHistory = $derived(layers('dialog').includes(key));
+	let pushed = false;
+
+	$effect(() => {
+		if (open && !inHistory && pushed) {
+			// back took the entry away
+			open = false;
+		} else if (open && !inHistory) {
+			pushed = true;
+			openLayer('dialog', key);
+		} else if (!open && inHistory) {
+			closeLayer('dialog', (v) => v === key);
+		} else if (!open) {
+			pushed = false;
+		}
+	});
 
 	$effect(() => {
 		if (open && !dialog.open) dialog.showModal();

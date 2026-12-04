@@ -54,10 +54,6 @@ export const searchMusic = query(
 			: service(async () => (await subsonicOf(p.integration)).search(p.query))
 );
 
-export const getRandomSongs = command(id, async (integration) =>
-	service(async () => (await subsonicOf(integration)).randomSongs(50))
-);
-
 /** Tells the server what is playing (now playing) and what was listened to (history). */
 export const scrobble = command(
 	v.object({ integration: id, song: id, submission: v.boolean() }),

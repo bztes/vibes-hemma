@@ -14,6 +14,8 @@
 			variant: {
 				primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
 				secondary: 'bg-raised text-fg hover:bg-line',
+				/** secondary for buttons right on the page background, outside a card */
+				surface: 'bg-surface text-fg hover:bg-raised',
 				outline: 'border border-line bg-transparent text-fg hover:bg-raised',
 				ghost: 'text-muted hover:bg-raised hover:text-fg',
 				danger: 'bg-danger text-danger-foreground hover:bg-danger-hover',

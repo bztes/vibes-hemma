@@ -1,9 +1,10 @@
 <!-- An Immich server: albums, an album's photos, smart search, and the picture frame. -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { ChevronLeft, Search, X } from '@lucide/svelte';
+	import { ChevronLeft } from '@lucide/svelte';
 	import { searchPhotos } from '#lib/remote/immich.remote.js';
 	import Button from '#lib/components/ui/Button.svelte';
+	import SearchField from '#lib/components/ui/SearchField.svelte';
 	import ViewState from '../ViewState.svelte';
 	import type { IntegrationInfo } from '../types';
 	import Albums from './Albums.svelte';
@@ -33,11 +34,6 @@
 		scroller.scrollTo({ top: scroll });
 	}
 
-	function clear() {
-		input = '';
-		query = '';
-	}
-
 	const search = $derived((page: number) =>
 		searchPhotos({ integration: integration.id, query, page })
 	);
@@ -50,33 +46,15 @@
 				<Button variant="ghost" size="icon" aria-label="Back" onclick={back}>
 					<ChevronLeft />
 				</Button>
-			{:else}
-				<h1 class="text-3xl font-bold tracking-tight">{integration.name}</h1>
 			{/if}
-			<form
-				class="ml-auto flex h-11 w-full items-center gap-2 rounded-full bg-surface px-4 text-muted focus-within:ring-2 focus-within:ring-ring/40 sm:w-80"
-				onsubmit={(e) => {
-					e.preventDefault();
-					query = input.trim();
-				}}
-			>
-				<Search class="size-4 shrink-0" />
-				<input
-					type="search"
-					enterkeyhint="search"
-					class="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
-					placeholder="Search photos, e.g. beach at sunset"
-					bind:value={input}
-					onkeydown={(e) => {
-						if (e.key === 'Escape') clear();
-					}}
-				/>
-				{#if input}
-					<button type="button" aria-label="Clear search" onclick={clear}>
-						<X class="size-4" />
-					</button>
-				{/if}
-			</form>
+			<h1 class="text-3xl font-bold tracking-tight">{integration.name}</h1>
+			<SearchField
+				class="ml-auto sm:w-80"
+				placeholder="Search photos, e.g. beach at sunset"
+				bind:value={input}
+				onsubmit={(v: string) => (query = v.trim())}
+				onclear={() => (query = '')}
+			/>
 		</header>
 
 		<ViewState name={integration.name}>
