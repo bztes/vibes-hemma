@@ -70,11 +70,22 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.changesets.outputs.version }}
             type=sha
 
+      # Signing key of the Android app: repository secrets ANDROID_KEYSTORE_BASE64 (`base64 -w0 tavla.jks`)
+      # and ANDROID_KEYSTORE_PASSWORD. Unset, the file stays empty and the APK gets a debug key.
+      - name: Android keystore
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/tavla.jks"
+
       - uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
+          secrets: |
+            android_keystore_password=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          secret-files: |
+            android_keystore=${{ runner.temp }}/tavla.jks
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

@@ -9,3 +9,6 @@ bun.lockb
 /static/
 /drizzle/
 /backup/
+
+# Android app (own tooling)
+/android/

@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { Check, Monitor, Moon, Sun } from '@lucide/svelte';
+	import { Check, Download, Monitor, Moon, Sun } from '@lucide/svelte';
 	import {
+		getApkDownload,
 		getHomeAfter,
 		getScheme,
 		getScreenOffAfter,
@@ -10,9 +11,12 @@
 		setScreenOffAfter,
 		setTheme
 	} from '#lib/remote/settings.remote.js';
+	import { page } from '$app/state';
 	import { theme } from '#lib/theme.svelte.js';
 	import { toast } from '#lib/notifications.svelte.js';
+	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
+	import QrCode from '#lib/components/ui/QrCode.svelte';
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import {
 		HOME_AFTER,
@@ -28,6 +32,7 @@
 	const currentScheme = $derived(await getScheme());
 	const homeAfter = $derived(await getHomeAfter());
 	const screenOffAfter = $derived(await getScreenOffAfter());
+	const apkDownload = $derived(await getApkDownload(page.url.origin));
 
 	const afterLabel = (s: number) =>
 		s === 0 ? 'Never' : s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`;
@@ -165,7 +170,7 @@
 <Card
 	class="border border-line"
 	title="Screen"
-	description="When nobody touches a tablet for this long, its screen turns off. A touch or a notification turns it on again. In Fully Kiosk Browser the screen really turns off; in other browsers it goes black and the tablet stays awake (needs https)."
+	description="When nobody touches a tablet for this long, its screen turns off. A touch or a notification turns it on again. In the Tavla Android app the backlight turns off; in other browsers the screen goes black and the tablet stays awake (needs https)."
 >
 	<Segmented
 		label="Screen off after"
@@ -174,3 +179,24 @@
 		onchange={chooseScreenOffAfter}
 	/>
 </Card>
+
+{#if apkDownload}
+	<Card
+		class="border border-line"
+		title="Android app"
+		description="Shows Tavla full screen on an Android tablet and turns its screen off with the setting above. Scan the code with the tablet or open the link there, then install the downloaded file."
+	>
+		<div class="grid items-center gap-5 sm:grid-cols-[8rem_1fr]">
+			<QrCode svg={apkDownload.qr} />
+			<div class="grid content-start gap-2 text-sm">
+				<Button variant="primary" href={apkDownload.url} download="tavla.apk" class="w-fit">
+					<Download />
+					Download tavla.apk
+				</Button>
+				<code class="font-mono text-xs break-all text-muted select-all">{apkDownload.url}</code>
+				<p class="mt-2 text-muted">On first start the app asks for the server address. Enter:</p>
+				<code class="font-mono text-base break-all select-all">{page.url.origin}</code>
+			</div>
+		</div>
+	</Card>
+{/if}

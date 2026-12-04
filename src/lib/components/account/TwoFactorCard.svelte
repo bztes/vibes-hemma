@@ -13,6 +13,7 @@
 	import Dialog from '#lib/components/ui/Dialog.svelte';
 	import Field from '#lib/components/ui/Field.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
+	import QrCode from '#lib/components/ui/QrCode.svelte';
 	import { toast } from '#lib/notifications.svelte.js';
 
 	const status = $derived(await getMfaStatus());
@@ -112,11 +113,7 @@
 		</div>
 	{:else if setup}
 		<div class="grid gap-5 sm:grid-cols-[10rem_1fr]">
-			<div class="rounded-2xl bg-white p-2 [&_svg]:h-auto [&_svg]:w-full">
-				<!-- server-generated svg from our own otpauth uri -->
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				{@html setup.qr}
-			</div>
+			<QrCode svg={setup.qr} />
 			<div class="grid content-start gap-3 text-sm">
 				<p>
 					Scan the QR code with an authenticator app (Aegis, 2FAS, Google Authenticator, 1Password,

@@ -20,6 +20,9 @@ export const init: ServerInit = async () => {
 
 const PUBLIC = ['/login', '/setup'];
 
+/** Open to everyone, no login check at all: the liveness probe (Docker HEALTHCHECK) and the Android app download. */
+const OPEN = new Set(['/health', '/tavla.apk']);
+
 /**
  * Remote functions that work without a login: the login forms of `login.remote.ts` (they
  * check the login stage themselves) and `getTheme` / `getScheme`, which the root layout needs on the login
@@ -37,8 +40,7 @@ function remoteName(event: RequestEvent) {
 
 export const handle: Handle = async ({ event, resolve }) => {
 	await ensureDb();
-	// liveness probe (Docker HEALTHCHECK), no login
-	if (event.url.pathname === '/health') return resolve(event);
+	if (OPEN.has(event.url.pathname)) return resolve(event);
 
 	const token = event.cookies.get(SESSION_COOKIE);
 	const current = token ? await validateSession(token) : null;

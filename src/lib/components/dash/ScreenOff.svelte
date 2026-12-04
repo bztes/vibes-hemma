@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { fade } from 'svelte/transition';
-	import { screen } from '#lib/screen.svelte.js';
+	import { FADE_MS, screen } from '#lib/screen.svelte.js';
 </script>
 
 <svelte:window
@@ -21,6 +21,6 @@
 		class="fixed inset-0 z-[60] cursor-none bg-black"
 		aria-label="Turn the screen on"
 		onclick={() => screen.wake()}
-		in:fade={{ duration: 1000 }}
+		in:fade={{ duration: FADE_MS }}
 	></button>
 {/if}

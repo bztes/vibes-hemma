@@ -1,6 +1,8 @@
 import * as v from 'valibot';
 import { command, query } from '$app/server';
+import { apkInfo } from '#lib/server/android.js';
 import { requireAdmin } from '#lib/server/auth.js';
+import { qrSvg } from '#lib/server/totp.js';
 import { getSetting, setSetting } from '#lib/server/settings.js';
 import { HOME_AFTER, SCHEME_IDS, SCREEN_OFF_AFTER, THEMES } from '#lib/types.js';
 
@@ -39,3 +41,16 @@ export const setScreenOffAfter = command(v.picklist(SCREEN_OFF_AFTER), async (se
 	await setSetting('screenOffAfter', seconds);
 	void getScreenOffAfter().refresh();
 });
+
+/**
+ * Download link and QR code of the Android app, or null if this build has none.
+ * Takes the page's origin: queries may not read `event.url`.
+ */
+export const getApkDownload = query(v.pipe(v.string(), v.url()), async (origin) => {
+	if (!(await apkInfo())) return null;
+	const url = new URL('/tavla.apk', origin).href;
+	return { url, qr: qrSvg(url) };
+});
+
+/** versionCode of the Android app this server offers, or null if this build has none. Public. */
+export const getApkVersion = query(async () => (await apkInfo())?.versionCode ?? null);

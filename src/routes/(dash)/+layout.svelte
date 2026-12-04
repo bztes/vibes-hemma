@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { listIntegrations } from '#lib/remote/integrations.remote.js';
 	import { getHomeAfter, getScreenOffAfter } from '#lib/remote/settings.remote.js';
+	import { offerAppUpdate } from '#lib/app-update.js';
 	import { screen } from '#lib/screen.svelte.js';
 	import Dock from '#lib/components/dash/Dock.svelte';
 	import HomeScreen from '#lib/components/dash/HomeScreen.svelte';
@@ -45,6 +46,11 @@
 		screen.setTimeout(screenOffAfter);
 		return () => screen.setTimeout(0);
 	});
+
+	// in the Android app: offer its update once the server has a newer APK
+	$effect(() => {
+		void offerAppUpdate();
+	});
 </script>
 
 <svelte:window onpointerdowncapture={touched} onkeydowncapture={touched} onwheelcapture={touched} />
@@ -53,11 +59,11 @@
 	<title>{onSettings ? 'Settings' : (active?.name ?? 'Home')}</title>
 </svelte:head>
 
-<!-- while the screen is off, the browser skips drawing the dashboard; everything stays loaded -->
+<!-- once the screen is dark, the browser skips drawing the dashboard; everything stays loaded -->
 <div
 	class={[
 		'relative h-dvh w-full overflow-hidden bg-bg',
-		screen.off && '[content-visibility:hidden]'
+		screen.dark && '[content-visibility:hidden]'
 	]}
 >
 	{#if active}

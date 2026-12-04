@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tavla</string>
+    <string name="settings">Tavla settings</string>
+    <string name="admin_description">Lets Tavla switch the screen off when nobody uses the tablet.</string>
+</resources>

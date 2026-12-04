@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { clock } from '#lib/clock.svelte.js';
+	import { screen } from '#lib/screen.svelte.js';
 	import { fade } from 'svelte/transition';
 	import { ChevronLeft, ChevronRight, Pause, Play, X } from '@lucide/svelte';
 	import { getFrame, getSlideshow } from '#lib/remote/immich.remote.js';
@@ -49,6 +50,11 @@
 	}
 
 	$effect(() => () => clearTimeout(hideControls));
+
+	// the screen stays on while the photos play; paused, it goes off after the usual time
+	$effect(() => {
+		if (!paused) return screen.hold();
+	});
 </script>
 
 <svelte:window
