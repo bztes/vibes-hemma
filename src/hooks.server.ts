@@ -3,7 +3,8 @@ import type { RequestEvent } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
 import { ensureDb } from '#lib/server/db/index.js';
-import { ADMIN_COOKIE, validateAdminSession } from '#lib/server/auth.js';
+import { extendUnlock } from '#lib/server/auth.js';
+import { useDevice } from '#lib/server/device.js';
 import {
 	SESSION_COOKIE,
 	STAGE_PATHS,
@@ -11,7 +12,7 @@ import {
 	userCount,
 	validateSession
 } from '#lib/server/login.js';
-import { getSetting } from '#lib/server/settings.js';
+import { DEVICE_DEFAULTS } from '#lib/types.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
@@ -25,10 +26,10 @@ const OPEN = new Set(['/health', '/tavla.apk']);
 
 /**
  * Remote functions that work without a login: the login forms of `login.remote.ts` (they
- * check the login stage themselves) and `getTheme` / `getScheme`, which the root layout needs on the login
- * pages too. Every other remote function is refused here.
+ * check the login stage themselves) and `getDeviceSettings`, whose theme and color scheme the root layout
+ * needs on the login pages too. Every other remote function is refused here.
  */
-const PUBLIC_REMOTE = new Set(['setup', 'login', 'verifyLogin', 'getTheme', 'getScheme']);
+const PUBLIC_REMOTE = new Set(['setup', 'login', 'verifyLogin', 'getDeviceSettings']);
 
 /** Name of the remote function a request calls (also no-JS form posts), or null. */
 function remoteName(event: RequestEvent) {
@@ -82,13 +83,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	// the PIN only counts for a logged-in device
-	const adminToken = event.cookies.get(ADMIN_COOKIE);
-	event.locals.admin =
-		!!event.locals.user && !!adminToken && (await validateAdminSession(adminToken));
+	event.locals.device = event.locals.user ? await useDevice(event.locals.user.id) : null;
+	await extendUnlock();
 
 	// theme and color scheme are applied before the first paint (see app.html)
-	const [theme, scheme] = await Promise.all([getSetting('theme'), getSetting('scheme')]);
+	const { theme, scheme } = event.locals.device ?? DEVICE_DEFAULTS;
 	return resolve(event, {
 		transformPageChunk: ({ html }) =>
 			html.replace('%app.theme%', theme).replace('%app.scheme%', scheme)

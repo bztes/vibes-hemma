@@ -9,7 +9,9 @@ import { and, count, eq, lt, ne, sql } from 'drizzle-orm';
 import { getRequestEvent } from '$app/server';
 import { db } from './db';
 import { session, user } from './db/schema';
-import { hashSecret, hashToken, verifySecret } from './auth';
+import { hashSecret, verifySecret } from './auth';
+import { ensureDeviceCookie } from './device';
+import { hashToken, newToken, setTokenCookie } from './token';
 import { hasTotp } from './totp';
 import { Throttle, penalty } from './throttle';
 
@@ -84,15 +86,8 @@ export const STAGE_PATHS: string[] = Object.values(STAGES).flatMap((s) => s.rout
 const MFA_MAX_ATTEMPTS = 5;
 
 function setCookie(token: string, stage: SessionStage, expiresAt: Date) {
-	const { cookies, url } = getRequestEvent();
-	cookies.set(SESSION_COOKIE, token, {
-		path: '/',
-		httpOnly: true,
-		sameSite: 'lax',
-		secure: url.protocol === 'https:',
-		// pending logins only live as long as the browser session
-		expires: stage === 'full' ? expiresAt : undefined
-	});
+	// pending logins only live as long as the browser session
+	setTokenCookie(SESSION_COOKIE, token, { expires: stage === 'full' ? expiresAt : undefined });
 }
 
 const currentSessionId = () => {
@@ -102,10 +97,11 @@ const currentSessionId = () => {
 
 async function createSession(userId: string, stage: SessionStage) {
 	await db.delete(session).where(lt(session.expiresAt, new Date()));
-	const token = randomBytes(32).toString('base64url');
+	const token = newToken();
 	const expiresAt = new Date(Date.now() + STAGES[stage].ttl);
 	await db.insert(session).values({ id: hashToken(token), userId, expiresAt, stage });
 	setCookie(token, stage, expiresAt);
+	ensureDeviceCookie();
 }
 
 /**
@@ -125,7 +121,7 @@ export async function startLogin(userId: string, next = '/') {
 export async function upgradeSession() {
 	const oldId = currentSessionId();
 	if (!oldId) return;
-	const token = randomBytes(32).toString('base64url');
+	const token = newToken();
 	const expiresAt = new Date(Date.now() + STAGES.full.ttl);
 	await db
 		.update(session)

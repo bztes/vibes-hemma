@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Blocks, CircleUser, Lock, Palette, Shield, Users, X } from '@lucide/svelte';
+	import { Blocks, CircleUser, Lock, Palette, Shield, Tablet, Users, X } from '@lucide/svelte';
 	import { getMe } from '#lib/remote/login.remote.js';
 	import { goHome } from '#lib/home.js';
 	import { page } from '$app/state';
@@ -26,6 +26,7 @@
 		{ href: resolve('/(dash)/settings'), label: 'Appearance', icon: Palette },
 		{ href: resolve('/(dash)/settings/account'), label: 'Account', icon: CircleUser },
 		{ href: resolve('/(dash)/settings/integrations'), label: 'Integrations', icon: Blocks },
+		{ href: resolve('/(dash)/settings/devices'), label: 'Devices', icon: Tablet },
 		...(me.role === 'admin'
 			? [{ href: resolve('/(dash)/settings/users'), label: 'Users', icon: Users }]
 			: []),

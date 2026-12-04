@@ -1,18 +1,15 @@
-import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt as _scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { error } from '@sveltejs/kit';
-import { eq, lt } from 'drizzle-orm';
 import { getRequestEvent } from '$app/server';
-import { db } from './db';
-import { adminSession } from './db/schema';
+import { currentDevice, updateAllDevices, updateDevice } from './device';
 import { getSetting } from './settings';
 import { Throttle } from './throttle';
 import { UNLOCK_MINUTES } from '#lib/types.js';
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
-export const ADMIN_COOKIE = 'tavla_admin';
-const SESSION_TTL = UNLOCK_MINUTES * 60_000;
+const UNLOCK_TTL = UNLOCK_MINUTES * 60_000;
 
 /** scrypt hash of a PIN or password, with its salt. */
 export async function hashSecret(secret: string) {
@@ -31,8 +28,6 @@ export async function verifySecret(secret: string, stored: string) {
 	return timingSafeEqual(actual, expected);
 }
 
-export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
-
 /** 5 wrong PINs in a row block the pad for a minute (single admin: one key). */
 const pinThrottle = new Throttle(5, 60_000, 400);
 
@@ -50,49 +45,29 @@ export async function checkPin(pin: string) {
 	return ok;
 }
 
-export async function createAdminSession() {
-	await db.delete(adminSession).where(lt(adminSession.expiresAt, new Date()));
-	const token = randomBytes(32).toString('base64url');
-	const expiresAt = new Date(Date.now() + SESSION_TTL);
-	await db.insert(adminSession).values({ id: hashToken(token), expiresAt });
-	const { cookies, url, locals } = getRequestEvent();
-	cookies.set(ADMIN_COOKIE, token, {
-		path: '/',
-		httpOnly: true,
-		sameSite: 'lax',
-		secure: url.protocol === 'https:'
-	});
-	locals.admin = true;
+const unlockedUntil = () => getRequestEvent().locals.device?.unlockedUntil?.getTime() ?? 0;
+
+/** True while settings are unlocked with the PIN for the logged-in user on this device. */
+export const isUnlocked = () => unlockedUntil() > Date.now();
+
+/** Unlocks settings on this device. */
+export async function unlock() {
+	await updateDevice(currentDevice(), { unlockedUntil: new Date(Date.now() + UNLOCK_TTL) });
 }
 
-/** True while the cookie belongs to an unexpired session; checks extend it (at most once a minute). */
-export async function validateAdminSession(token: string) {
-	const id = hashToken(token);
-	const [row] = await db.select().from(adminSession).where(eq(adminSession.id, id));
-	if (!row) return false;
-	if (row.expiresAt.getTime() < Date.now()) {
-		await db.delete(adminSession).where(eq(adminSession.id, id));
-		return false;
-	}
-	if (row.expiresAt.getTime() - Date.now() < SESSION_TTL - 60_000)
-		await db
-			.update(adminSession)
-			.set({ expiresAt: new Date(Date.now() + SESSION_TTL) })
-			.where(eq(adminSession.id, id));
-	return true;
+/** Every request while unlocked extends the unlock (at most once a minute). */
+export async function extendUnlock() {
+	if (isUnlocked() && unlockedUntil() - Date.now() < UNLOCK_TTL - 60_000) await unlock();
 }
 
-/** Logs out this device; `everywhere` also ends the sessions on all other devices. */
-export async function destroyAdminSession(everywhere = false) {
-	const { cookies, locals } = getRequestEvent();
-	const token = cookies.get(ADMIN_COOKIE);
-	if (everywhere) await db.delete(adminSession);
-	else if (token) await db.delete(adminSession).where(eq(adminSession.id, hashToken(token)));
-	cookies.delete(ADMIN_COOKIE, { path: '/' });
-	locals.admin = false;
+/** Locks settings on this device; `everywhere` also on all other devices. */
+export async function lock(everywhere = false) {
+	const current = getRequestEvent().locals.device;
+	if (everywhere) await updateAllDevices({ unlockedUntil: null });
+	else if (current) await updateDevice(current, { unlockedUntil: null });
 }
 
 /** Use in every remote function that reads or changes settings. */
 export function requireAdmin() {
-	if (!getRequestEvent().locals.admin) error(401, 'Settings are locked. Enter the PIN again.');
+	if (!isUnlocked()) error(401, 'Settings are locked. Enter the PIN again.');
 }

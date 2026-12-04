@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { listIntegrations } from '#lib/remote/integrations.remote.js';
-	import { getAmbientAfter, getScreenOffAfter } from '#lib/remote/settings.remote.js';
+	import { getDeviceSettings } from '#lib/remote/settings.remote.js';
 	import { offerAppUpdate } from '#lib/app-update.js';
 	import { screen } from '#lib/screen.svelte.js';
 	import { ambient } from '#lib/ambient.svelte.js';
@@ -16,8 +16,7 @@
 	let { children }: LayoutProps = $props();
 
 	const integrations = $derived(await listIntegrations());
-	const ambientAfter = $derived(await getAmbientAfter());
-	const screenOffAfter = $derived(await getScreenOffAfter());
+	const { ambientAfter, screenOffAfter } = $derived(await getDeviceSettings());
 
 	const onSettings = $derived(page.route.id?.startsWith('/(dash)/settings') ?? false);
 	const requestedId = $derived(page.params.id);

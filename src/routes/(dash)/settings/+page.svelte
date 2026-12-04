@@ -1,16 +1,7 @@
 <script lang="ts">
 	import { Check, Download, Monitor, Moon, Sun } from '@lucide/svelte';
-	import {
-		getAmbientAfter,
-		getApkDownload,
-		getScheme,
-		getScreenOffAfter,
-		getTheme,
-		setAmbientAfter,
-		setScheme,
-		setScreenOffAfter,
-		setTheme
-	} from '#lib/remote/settings.remote.js';
+	import { getApkDownload, getDeviceSettings } from '#lib/remote/settings.remote.js';
+	import { setDeviceSettings } from '#lib/remote/devices.remote.js';
 	import { page } from '$app/state';
 	import { theme } from '#lib/theme.svelte.js';
 	import { toast } from '#lib/notifications.svelte.js';
@@ -20,6 +11,7 @@
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import {
 		AMBIENT_AFTER,
+		afterLabel,
 		SCHEMES,
 		SCREEN_OFF_AFTER,
 		type AmbientAfter,
@@ -28,18 +20,17 @@
 		type ThemeChoice
 	} from '#lib/types.js';
 
-	const current = $derived(await getTheme());
-	const currentScheme = $derived(await getScheme());
-	const ambientAfter = $derived(await getAmbientAfter());
-	const screenOffAfter = $derived(await getScreenOffAfter());
+	const {
+		theme: current,
+		scheme: currentScheme,
+		ambientAfter,
+		screenOffAfter
+	} = $derived(await getDeviceSettings());
 	const apkDownload = $derived(await getApkDownload(page.url.origin));
-
-	const afterLabel = (s: number) =>
-		s === 0 ? 'Never' : s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`;
 
 	async function chooseAmbientAfter(seconds: AmbientAfter) {
 		try {
-			await setAmbientAfter(seconds);
+			await setDeviceSettings({ ambientAfter: seconds });
 		} catch (e) {
 			toast.error('Could not save the ambient screen setting', e);
 		}
@@ -47,7 +38,7 @@
 
 	async function chooseScreenOffAfter(seconds: ScreenOffAfter) {
 		try {
-			await setScreenOffAfter(seconds);
+			await setDeviceSettings({ screenOffAfter: seconds });
 		} catch (e) {
 			toast.error('Could not save the screen setting', e);
 		}
@@ -78,7 +69,7 @@
 		const before = current;
 		theme.use(value);
 		try {
-			await setTheme(value);
+			await setDeviceSettings({ theme: value });
 		} catch (e) {
 			theme.use(before);
 			toast.error('Could not save the theme', e);
@@ -89,7 +80,7 @@
 		const before = currentScheme;
 		theme.useScheme(value);
 		try {
-			await setScheme(value);
+			await setDeviceSettings({ scheme: value });
 		} catch (e) {
 			theme.useScheme(before);
 			toast.error('Could not save the color scheme', e);
@@ -102,7 +93,7 @@
 <Card
 	class="border border-line"
 	title="Theme"
-	description="Used on every tablet. System follows the light or dark setting of each device."
+	description="For you on this tablet. System follows the light or dark setting of the device."
 >
 	<div class="grid grid-cols-3 gap-3">
 		{#each options as o (o.value)}
@@ -129,7 +120,7 @@
 <Card
 	class="border border-line"
 	title="Color scheme"
-	description="Accent color for buttons, highlights and controls on every tablet."
+	description="For you on this tablet. Accent color for buttons, highlights and controls."
 >
 	<div class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">
 		{#each SCHEMES as s (s.id)}
@@ -157,7 +148,7 @@
 <Card
 	class="border border-line"
 	title="Ambient screen"
-	description="When nobody touches a tablet for this long, it goes back to the home screen and shows the ambient screen: pinned photos with the clock and a glance at your apps, such as the weather or the song playing. A tap shows the home screen. For a picture frame that is always on, set the screen off below to Never."
+	description="For you on this tablet. When nobody touches it for this long, it goes back to the home screen and shows the ambient screen."
 >
 	<Segmented
 		label="Ambient screen after"
@@ -170,7 +161,7 @@
 <Card
 	class="border border-line"
 	title="Screen"
-	description="When nobody touches a tablet for this long, its screen turns off. A touch or a notification turns it on again. With Never it stays on. In the Tavla Android app the backlight turns off; in other browsers the screen goes black. Outside the app the tablet only stays awake with https; without it the tablet sleeps by its own settings."
+	description="For you on this tablet. When nobody touches it for this long, its screen turns off."
 >
 	<Segmented
 		label="Screen off after"

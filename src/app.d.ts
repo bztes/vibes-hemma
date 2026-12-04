@@ -9,8 +9,8 @@ declare global {
 			} | null;
 			/** the logged-in user (full session only) */
 			user: import('#lib/server/login.js').SessionUser | null;
-			/** settings are unlocked with the admin PIN */
-			admin: boolean;
+			/** the settings of the logged-in user on this tablet or browser, also the PIN unlock */
+			device: import('#lib/server/device.js').UserDevice | null;
 		}
 		interface PageState {
 			/** what is open on top of the page, bottom first: see #lib/layers.svelte.js */

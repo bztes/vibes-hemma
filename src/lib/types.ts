@@ -22,6 +22,10 @@ export type SchemeId = (typeof SCHEMES)[number]['id'];
 
 export const SCHEME_IDS = SCHEMES.map<SchemeId>((s) => s.id);
 
+/** "Never", "30 s", "2 min", "1 h": labels for the idle timers. */
+export const afterLabel = (s: number) =>
+	s === 0 ? 'Never' : s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`;
+
 /** How long settings stay unlocked after the last action. */
 export const UNLOCK_MINUTES = 15;
 
@@ -34,3 +38,22 @@ export type AmbientAfter = (typeof AMBIENT_AFTER)[number];
 export const SCREEN_OFF_AFTER = [0, 60, 300, 600, 1800, 3600] as const;
 
 export type ScreenOffAfter = (typeof SCREEN_OFF_AFTER)[number];
+
+/** What each user sets for themselves on each device. */
+export interface DeviceSettings {
+	theme: ThemeChoice;
+	/** accent color scheme */
+	scheme: SchemeId;
+	/** seconds without a touch before the ambient screen shows; 0 = never */
+	ambientAfter: AmbientAfter;
+	/** seconds without a touch before the screen turns off; 0 = never */
+	screenOffAfter: ScreenOffAfter;
+}
+
+/** Until a user changes them on a device, and on the login pages. */
+export const DEVICE_DEFAULTS: DeviceSettings = {
+	theme: 'system',
+	scheme: 'amber',
+	ambientAfter: 120,
+	screenOffAfter: 600
+};

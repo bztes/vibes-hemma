@@ -2,7 +2,7 @@ import { browser } from '$app/env';
 import type { SchemeId, ThemeChoice } from './types';
 
 /**
- * Applies the admin's theme and color scheme to this page. The first paint is handled by the
+ * Applies the theme and color scheme of the user on this device to this page. The first paint is handled by the
  * inline script and the `data-scheme` attribute in app.html; this keeps both in sync afterwards
  * and follows the system.
  */

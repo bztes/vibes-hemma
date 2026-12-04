@@ -1,4 +1,11 @@
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+	DEVICE_DEFAULTS,
+	type AmbientAfter,
+	type SchemeId,
+	type ScreenOffAfter,
+	type ThemeChoice
+} from '#lib/types.js';
 
 const id = () =>
 	text('id')
@@ -30,16 +37,10 @@ export const integration = sqliteTable('integration', {
 	createdAt: createdAt()
 });
 
-/** Key/value settings (admin PIN hash, theme, …). Values are JSON. */
+/** Key/value settings (admin PIN hash, …). Values are JSON. */
 export const setting = sqliteTable('setting', {
 	key: text('key').primaryKey(),
 	value: text('value').notNull()
-});
-
-/** Unlocked admin sessions. `id` is the sha256 of the cookie token. */
-export const adminSession = sqliteTable('admin_session', {
-	id: text('id').primaryKey(),
-	expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull()
 });
 
 /** A login for the dashboard. Admins manage users; settings still need the admin PIN. */
@@ -72,6 +73,51 @@ export const session = sqliteTable(
 		mfaFailures: integer('mfa_failures').notNull().default(0)
 	},
 	(t) => [index('session_user').on(t.userId)]
+);
+
+/**
+ * A tablet or browser, known by its long-lived cookie (see `#lib/server/device.ts`). Added on the
+ * first request with a login. Its settings are per user, see `userDevice`.
+ */
+export const device = sqliteTable('device', {
+	id: id(),
+	/** sha256 of the cookie token */
+	tokenHash: text('token_hash').notNull().unique(),
+	/** "Kitchen tablet"; at first the browser and system, e.g. "Chrome on Android" */
+	name: text('name').notNull(),
+	createdAt: createdAt()
+});
+
+/** The settings of a user on a device: another user on the same tablet has their own. */
+export const userDevice = sqliteTable(
+	'user_device',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		deviceId: text('device_id')
+			.notNull()
+			.references(() => device.id, { onDelete: 'cascade' }),
+		/** settings are unlocked with the admin PIN until then */
+		unlockedUntil: integer('unlocked_until', { mode: 'timestamp_ms' }),
+		// the settings, see `DeviceSettings`
+		ambientAfter: integer('ambient_after')
+			.$type<AmbientAfter>()
+			.notNull()
+			.default(DEVICE_DEFAULTS.ambientAfter),
+		screenOffAfter: integer('screen_off_after')
+			.$type<ScreenOffAfter>()
+			.notNull()
+			.default(DEVICE_DEFAULTS.screenOffAfter),
+		theme: text('theme').$type<ThemeChoice>().notNull().default(DEVICE_DEFAULTS.theme),
+		scheme: text('scheme').$type<SchemeId>().notNull().default(DEVICE_DEFAULTS.scheme),
+		/** updated at most hourly, see `useDevice` */
+		lastSeenAt: integer('last_seen_at', { mode: 'timestamp_ms' }).notNull()
+	},
+	(t) => [
+		primaryKey({ columns: [t.userId, t.deviceId] }),
+		index('user_device_device').on(t.deviceId)
+	]
 );
 
 export type TotpData = { secret: string; lastStep: number };

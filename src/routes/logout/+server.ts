@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { destroyAdminSession } from '#lib/server/auth.js';
+import { lock } from '#lib/server/auth.js';
 import { destroySession } from '#lib/server/login.js';
 import type { RequestHandler } from './$types';
 
@@ -7,6 +7,6 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async () => {
 	await destroySession();
 	// the next user of this device has to enter the PIN again
-	await destroyAdminSession();
+	await lock();
 	redirect(303, '/login');
 };
