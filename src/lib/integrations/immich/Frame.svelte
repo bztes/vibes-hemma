@@ -80,7 +80,6 @@
 			first={request.first}
 			{fresh}
 			{paused}
-			fit="contain"
 			class="absolute inset-0"
 		/>
 	{:else}
